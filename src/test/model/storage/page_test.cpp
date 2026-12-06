@@ -1,5 +1,11 @@
+/*
 
-#include "src/Main/Model/Storage/Page/Page.hpp"
+g++ -std=c++17 -Wall -Wextra -I../../../main page_test.cpp ../../../main/model/storage/page/page.cpp  -o page_test
+
+*/
+
+
+#include "../../../main/model/storage/page/page.hpp"
 
 #include <cstring>
 #include <iostream>

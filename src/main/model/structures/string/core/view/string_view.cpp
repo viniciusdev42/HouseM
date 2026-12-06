@@ -1,10 +1,10 @@
-#include "StringView.hpp"
+#include "string_view.hpp"
 
 #include <algorithm>
 #include <stdexcept>
 #include <string>  // std::char_traits,std::to_string
 
-namespace StringView {
+namespace string_view {
 
 namespace {
 using Traits = std::char_traits<char>;
@@ -85,4 +85,4 @@ bool operator<=(StringView lhs, StringView rhs) noexcept { return lhs.compare(rh
 bool operator>(StringView lhs, StringView rhs) noexcept { return lhs.compare(rhs) > 0; }
 bool operator>=(StringView lhs, StringView rhs) noexcept { return lhs.compare(rhs) >= 0; }
 
-} // namespace StringView
+} // namespace string_view

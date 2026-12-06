@@ -5,13 +5,13 @@
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Structures/String/Core/View/StringView.hpp"
+#include "../core/view/string_view.hpp"
 
-namespace Tokenizer {
+namespace tokenizer {
 
-using TokenizerView = StringView::StringView;
+using TokenizerView = ::string_view::StringView;
 
-namespace Text {
+namespace text {
 
 /**
  * Define como caracteres classificados como pontuação/símbolo são tratados
@@ -41,7 +41,7 @@ struct TokenizerOptions {
     bool keepIntraWordConnectors = true;
 };
 
-}  // namespace Text
+}  // namespace text
 
 /**
  * Tokenizador de texto UTF-8 que preserva a ordem original dos tokens.
@@ -54,8 +54,8 @@ struct TokenizerOptions {
  */
 class Tokenizer {
 public:
-    using Options = Text::TokenizerOptions;
-    using PunctuationMode = Text::PunctuationMode;
+    using Options = text::TokenizerOptions;
+    using PunctuationMode = text::PunctuationMode;
 
     explicit Tokenizer(Options options = Options{});
 
@@ -85,6 +85,6 @@ private:
     Options options_;
 };
 
-}  // namespace Tokenizer
+}  // namespace tokenizer
 
 #endif  // TOKENIZER_HPP

@@ -10,16 +10,16 @@
 #include <unordered_map>
 #include <vector>
 
-#include "src/Model/Entities/Task/Task.hpp"
+#include "../../entities/task/task.hpp"
 
 /**
  * Trie (árvore de prefixos) que associa palavras a identificadores de tarefas.
  *
  * Cada nó guarda o seu caractere e, quando uma palavra termina nele, a lista
- * de TaskIds associados a essa palavra. Uma palavra "existe" na Trie enquanto
- * possuir ao menos um TaskId.
+ * de task::TaskId associados a essa palavra. Uma palavra "existe" na Trie enquanto
+ * possuir ao menos um task::TaskId.
  *
- * Um índice reverso (TaskId -> palavras) acompanha todas as mutações, de modo
+ * Um índice reverso (task::TaskId -> palavras) acompanha todas as mutações, de modo
  * que remover ou editar uma tarefa não exige varrer a árvore inteira.
  *
  * Complexidades (L = tamanho da palavra/prefixo, T = ids por palavra,
@@ -29,7 +29,7 @@
  *  - autocomplete: O(L + K), onde K é o número de nós visitados na subárvore
  *
  * Observações:
- *  - Os ids são do tipo Task::TaskId (Value Object definido em Task.hpp). Como ele
+ *  - Os ids são do tipo task::TaskId (Value Object definido em task.hpp). Como ele
  *    não possui std::hash, a Trie usa um hasher próprio (TaskIdHash) sobre value().
  *    Comparar/hashear um id custa O(|id|).
  *  - A comparação é feita byte a byte (case-sensitive).
@@ -49,21 +49,21 @@ public:
     Trie& operator=(Trie&&) noexcept = default;
 
     /**
-     * Associa um TaskId a uma palavra, criando a palavra se necessário.
+     * Associa um task::TaskId a uma palavra, criando a palavra se necessário.
      * @return true se a associação era nova; false se já existia.
      * @throws std::invalid_argument se a palavra for vazia.
      */
-    bool insert(std::string_view word, const Task::TaskId& taskId);
+    bool insert(std::string_view word, const task::TaskId& taskId);
 
     /**
-     * Remove a associação entre a palavra e o TaskId. Se a palavra ficar sem
-     * nenhum TaskId, ela deixa de existir e os nós inúteis são podados.
+     * Remove a associação entre a palavra e o task::TaskId. Se a palavra ficar sem
+     * nenhum task::TaskId, ela deixa de existir e os nós inúteis são podados.
      * @return true se a associação existia e foi removida.
      */
-    bool remove(std::string_view word, const Task::TaskId& taskId);
+    bool remove(std::string_view word, const task::TaskId& taskId);
 
     /**
-     * Remove a palavra com todos os TaskIds associados a ela.
+     * Remove a palavra com todos os task::TaskId associados a ela.
      * @return true se a palavra existia.
      */
     bool removeWord(std::string_view word);
@@ -72,7 +72,7 @@ public:
      * Remove todas as associações de uma tarefa (uso: tarefa excluída).
      * @return true se a tarefa estava indexada.
      */
-    bool removeTask(const Task::TaskId& taskId);
+    bool removeTask(const task::TaskId& taskId);
 
     /**
      * Substitui o conjunto de palavras de uma tarefa (uso: tarefa editada).
@@ -80,7 +80,7 @@ public:
      * Uma lista vazia equivale a removeTask(taskId).
      * @throws std::invalid_argument se alguma palavra for vazia (nada é alterado).
      */
-    void updateTask(const Task::TaskId& taskId, const std::vector<std::string>& newWords);
+    void updateTask(const task::TaskId& taskId, const std::vector<std::string>& newWords);
 
     /** Retorna true se a palavra exata está armazenada. */
     bool search(std::string_view word) const;
@@ -91,11 +91,11 @@ public:
      */
     bool startsWith(std::string_view prefix) const;
 
-    /** Retorna os TaskIds associados à palavra (vazio se ela não existir). */
-    std::vector<Task::TaskId> findTaskIds(std::string_view word) const;
+    /** Retorna os task::TaskId associados à palavra (vazio se ela não existir). */
+    std::vector<task::TaskId> findTaskIds(std::string_view word) const;
 
     /** Retorna as palavras indexadas para a tarefa (vazio se ela não existir). */
-    std::vector<std::string> wordsOf(const Task::TaskId& taskId) const;
+    std::vector<std::string> wordsOf(const task::TaskId& taskId) const;
 
     /**
      * Retorna as palavras que começam com o prefixo, em ordem lexicográfica.
@@ -115,9 +115,9 @@ public:
     void clear();
 
 private:
-    /** Hasher para Task::TaskId, baseado na string interna do id. */
+    /** Hasher para task::TaskId, baseado na string interna do id. */
     struct TaskIdHash {
-        std::size_t operator()(const Task::TaskId& id) const noexcept {
+        std::size_t operator()(const task::TaskId& id) const noexcept {
             return std::hash<std::string>{}(id.value());
         }
     };
@@ -131,7 +131,7 @@ private:
 
         char character;
         std::map<char, std::unique_ptr<Node>> children;
-        std::vector<Task::TaskId> taskIds;
+        std::vector<task::TaskId> taskIds;
     };
 
     /** Retorna o nó correspondente ao prefixo, ou nullptr se não existir. */
@@ -142,7 +142,7 @@ private:
     void pruneBranch(std::string_view word);
 
     /** Remove a palavra da lista do índice reverso da tarefa. */
-    void unlinkFromReverseIndex(const Task::TaskId& taskId, std::string_view word);
+    void unlinkFromReverseIndex(const task::TaskId& taskId, std::string_view word);
 
     /** Coleta, em DFS, as palavras da subárvore respeitando o limite. */
     void collectWords(const Node* node,
@@ -152,7 +152,7 @@ private:
 
     std::unique_ptr<Node> root_;
     std::size_t wordCount_ = 0;
-    std::unordered_map<Task::TaskId, std::vector<std::string>, TaskIdHash> reverseIndex_;
+    std::unordered_map<task::TaskId, std::vector<std::string>, TaskIdHash> reverseIndex_;
 };
 
-#endif // TRIE_HPP 
+#endif // TRIE_HPP

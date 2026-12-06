@@ -14,11 +14,11 @@
 #include <type_traits>
 #include <utility>
 
-#include "src/Main/Model/Structures/String/Core/View/StringView.hpp"
+#include "../view/string_view.hpp"
 
-namespace DynamicArray {
+namespace dynamic_array {
 
-using ArrayView = StringView::StringView;
+using ArrayView = ::string_view::StringView;
 
 // ============================================================================
 // 1. DynamicArray<T>
@@ -383,7 +383,7 @@ bool operator!=(const DynamicArray<T>& a, const DynamicArray<T>& b) {
 using CharArray = DynamicArray<char>;
 
 // Funções livres em vez de herança: DynamicArray não tem destrutor virtual.
-namespace Text {
+namespace text {
 
 CharArray make_char_array(ArrayView content);
 
@@ -397,7 +397,7 @@ std::string to_string(const CharArray& array);
 CharArray substring(const CharArray& array, std::size_t position,
                     std::size_t length = ArrayView::npos);
 
-}  // namespace Text
+}  // namespace text
 
 // ============================================================================
 // 3. Matrix<T> — tabela 2D em ordem de linha (row-major)
@@ -545,7 +545,7 @@ struct RabinKarpTable {
 // Levenshtein: matriz (|a|+1) x (|b|+1) de custos.
 using LevenshteinMatrix = Matrix<std::size_t>;
 
-namespace Tables {
+namespace tables {
 
 KMPTable make_kmp_table(std::size_t pattern_length);
 
@@ -560,8 +560,8 @@ RabinKarpTable make_rabin_karp_table(std::size_t text_length, std::size_t patter
 
 LevenshteinMatrix make_levenshtein_matrix(std::size_t length_a, std::size_t length_b);
 
-}  // namespace Tables
+}  // namespace tables
 
-}  // namespace DynamicArray
+}  // namespace dynamic_array
 
 #endif  // DYNAMIC_ARRAY_HPP

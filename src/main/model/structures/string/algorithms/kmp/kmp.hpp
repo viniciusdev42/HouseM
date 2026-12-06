@@ -3,18 +3,18 @@
 
 #include <cstddef> 
 
-#include "src/Main/Model/Structures/String/Core/View/StringView.hpp"
-#include "src/Main/Model/Structures/String/Core/Array/DynamicArray.hpp"
+#include "../../core/view/string_view.hpp"
+#include "../../core/array/dynamic_array.hpp"
 
-namespace Kmp {
+namespace kmp {
 
-using KView = StringView::StringView;
-using DynamicK = DynamicArray::IndexArray;
+using KView = ::string_view::StringView;
+using DynamicK = ::dynamic_array::IndexArray;
 
 DynamicK computeLPS(KView pattern);
 
 DynamicK search(KView text, KView pattern);
 
-}  // namespace Kmp
+}  // namespace kmp
 
 #endif  // KMP_HPP

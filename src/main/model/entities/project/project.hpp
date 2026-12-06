@@ -9,14 +9,14 @@
 #include <string_view>
 #include <vector>
 
-#include "src/Main/Model/Entities/Task/Task.hpp"
+#include "../task/task.hpp"
 
-namespace Project {
+namespace project {
 
 using ProjectId = std::uint64_t;
-using TaskId = Task::TaskId;
-using Clock = Task::Task::Clock;
-using TimePoint = Task::Task::TimePoint;
+using TaskId = ::task::TaskId;
+using Clock = ::task::Task::Clock;
+using TimePoint = ::task::Task::TimePoint;
 
 /*
   1.Active:em andamento; permite alterações de metadados, transições de estado e 
@@ -138,6 +138,6 @@ private:
     std::vector<TaskId> taskIds_;
 };
 
-}  // namespace Project
+}  // namespace project
 
 #endif  // PROJECT_HPP

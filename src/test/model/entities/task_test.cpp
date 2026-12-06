@@ -1,10 +1,18 @@
-#include "src/Main/Model/Entities/Task/Task.hpp"
+/* Compile com  g++ -std=c++17 -Wall -Wextra -Wpedantic \
+  task_test.cpp \
+  ../../../main/model/entities/task/task.cpp \
+  -o task_test && ./task_test
+*/
 
+#include "../../../main/model/entities/task/task.hpp"
+
+#include <chrono>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 
-using namespace Task;
-using TimePoint = Task::Task::TimePoint;
+using namespace task;
+using TimePoint = task::Task::TimePoint;
 
 // ---------------------------------------------------------------------------
 // Mini framework de testes
@@ -45,8 +53,8 @@ int g_checks = 0;
 const TimePoint T0 = TimePoint{} + std::chrono::hours(1000);
 TimePoint after(int hours) { return T0 + std::chrono::hours(hours); }
 
-Task::Task makeTask(std::optional<TimePoint> deadline = std::nullopt) {
-    return Task::Task::create(TaskId("t-1"), "Titulo", "Descricao", Priority::Medium, deadline, T0);
+task::Task makeTask(std::optional<TimePoint> deadline = std::nullopt) {
+    return task::Task::create(TaskId("t-1"), "Titulo", "Descricao", Priority::Medium, deadline, T0);
 }
 
 // ---------------------------------------------------------------------------
@@ -79,9 +87,9 @@ void test_create_valid() {
 }
 
 void test_create_invalid() {
-    CHECK_THROWS(Task::Task::create(TaskId("1"), "", "d", Priority::Low, std::nullopt, T0), std::invalid_argument);
-    CHECK_THROWS(Task::Task::create(TaskId("1"), "   \t\n", "d", Priority::Low, std::nullopt, T0), std::invalid_argument);
-    CHECK_THROWS(Task::Task::create(TaskId("1"), "ok", "d", Priority::Low, after(-1), T0), std::invalid_argument);
+    CHECK_THROWS(task::Task::create(TaskId("1"), "", "d", Priority::Low, std::nullopt, T0), std::invalid_argument);
+    CHECK_THROWS(task::Task::create(TaskId("1"), "   \t\n", "d", Priority::Low, std::nullopt, T0), std::invalid_argument);
+    CHECK_THROWS(task::Task::create(TaskId("1"), "ok", "d", Priority::Low, after(-1), T0), std::invalid_argument);
 }
 
 void test_create_deadline_equal_to_now_is_valid() {
@@ -120,8 +128,9 @@ void test_complete() {
 
 void test_complete_directly_from_pending() {
     auto task = makeTask();
-    task.complete(after(1));
-    CHECK(task.isCompleted());
+    CHECK_THROWS(task.complete(after(1)), std::logic_error);
+    CHECK(task.isPending());
+    CHECK(!task.isCompleted());
 }
 
 // ---------------------------------------------------------------------------
@@ -164,6 +173,7 @@ void test_updates_invalid_do_not_change_state() {
 
 void test_updates_on_completed_task_throw() {
     auto task = makeTask();
+    task.start(T0);
     task.complete(after(1));
 
     CHECK_THROWS(task.updateTitle("x", after(2)), std::logic_error);
@@ -186,6 +196,7 @@ void test_is_overdue() {
     CHECK(!noDeadline.isOverdue(after(100)));
 
     auto completed = makeTask(after(5));
+    completed.start(T0);
     completed.complete(after(1));
     CHECK(!completed.isOverdue(after(100)));  // concluída nunca está atrasada
 }

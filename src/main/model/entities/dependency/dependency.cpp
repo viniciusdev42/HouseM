@@ -1,10 +1,10 @@
-#include "Dependency.hpp"
+#include "dependency.hpp"
 
 #include <stdexcept>
 
-namespace Dependency {
+namespace dependency {
  
-using TaskId = ::Task::TaskId;
+using TaskId = ::task::TaskId;
 
 namespace {
 
@@ -47,4 +47,4 @@ std::string Dependency::toString() const {
     return prerequisiteId_.value() + " -> " + dependentId_.value();
 }
 
-}  // namespace Dependency
+}  // namespace dependency

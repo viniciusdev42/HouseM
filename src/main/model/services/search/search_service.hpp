@@ -8,15 +8,15 @@
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Repositories/ITaskRepository.hpp"
-#include "src/Main/Model/Structures/Trie/Trie.hpp"
-#include "src/Main/Model/Structures/String/Algorithms/Kmp/Kmp.hpp"
-#include "src/Main/Model/Structures/String/Algorithms/Karp/RabinKarp.hpp"
-#include "src/Main/Model/Structures/String/Algorithms/Levenshtein/Levenshtein.hpp"
-#include "src/Main/Model/Structures/String/Normalization/Normalizer.hpp"
-#include "src/Main/Model/Structures/String/Tokenization/Tokenizer.hpp"
+#include "../../repository/task_repository.hpp"
+#include "../../structures/trie/trie.hpp"
+#include "../../structures/string/algorithms/kmp/kmp.hpp"
+#include "../../structures/string/algorithms/karp/rabin_karp.hpp"
+#include "../../structures/string/algorithms/levenshtein/levenshtein.hpp"
+#include "../../structures/string/normalization/normalizer.hpp"
+#include "../../structures/string/tokenization/tokenizer.hpp"
 
-namespace SearchService {
+namespace search_service {
 
 enum class SortField { Title, Priority, Status, Deadline };
 enum class SortOrder { Ascending, Descending };
@@ -35,10 +35,12 @@ struct SortSpec {
 
 class SearchService {
 public:
-    using Task = ::Task::Task;
-    using TaskId = ::Task::TaskId;
-    using Repository = ::TaskRepository::ITaskRepository;
-    using TextNormalizer = ::Normalizer::Normalizer;
+    using Task = ::task::Task;
+    using TaskId = ::task::TaskId;
+    using Status = ::task::Status;
+    using Priority = ::task::Priority;
+    using Repository = ::task_repository::ITaskRepository;
+    using TextNormalizer = ::normalizer::Normalizer;
     using TimePoint = Repository::TimePoint;
 
     explicit SearchService(const Repository& repository, const TextNormalizer& normalizer);
@@ -174,10 +176,11 @@ private:
 
     const Repository& repository_;
     const TextNormalizer& normalizer_;
-    ::Tokenizer::Tokenizer tokenizer_;
+    ::tokenizer::Tokenizer tokenizer_;
     Trie index_;                              // vocabulário (autocomplete/suggest)
     std::map<std::string, IdSet> postings_;   // token -> tarefas (índice invertido)
 };
 
-}  // namespace SearchService
+}  // namespace search_service
+
 #endif // SEARCH_SERVICE_HPP

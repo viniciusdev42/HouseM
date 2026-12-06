@@ -1,4 +1,4 @@
-#include "PageBuffer.hpp"
+#include "page_buffer.hpp"
 
 #include <iterator>
 #include <stdexcept>
@@ -72,7 +72,7 @@ bool PageBuffer::unpin(std::uint32_t pageId, bool isDirty) {
 
     --frame.pinCount;
     if (frame.pinCount == 0) {
-        // A Page mais recentemente usada fica no fim da lista LRU.
+        // A pagina mais recentemente usada fica no fim da lista LRU.
         lruList_.push_back(frameIndex);
         frame.lruPosition = std::prev(lruList_.end());
     }
@@ -140,7 +140,7 @@ std::size_t PageBuffer::acquireFrame() {
 
     const std::size_t victim = lruList_.front();
     if (!evictFrame(victim)) {
-        return NO_FRAME; // a Page suja permanece no buffer se a gravação falhar
+        return NO_FRAME; // a pagina suja permanece no buffer se a gravação falhar
     }
     return victim;
 }
@@ -148,7 +148,7 @@ std::size_t PageBuffer::acquireFrame() {
 bool PageBuffer::evictFrame(std::size_t frameIndex) {
     Frame& frame = frames_[frameIndex];
 
-    // DiskManager obtém o pageId diretamente da Page.
+    // DiskManager obtém o pageId diretamente da pagina.
     if (frame.dirty && !diskManager_.writePage(frame.page)) {
         return false;
     }

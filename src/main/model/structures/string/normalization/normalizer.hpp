@@ -9,12 +9,12 @@
 #include <unordered_map>
 #include <utility>
 
-#include "src/Main/Model/Structures/String/Core/Buffer/StringBuffer.hpp"
-#include "src/Main/Model/Structures/String/Core/View/StringView.hpp"
+#include "../core/buffer/string_buffer.hpp"
+#include "../core/view/string_view.hpp"
 
-namespace Normalizer {
-using NormalizerView = StringView::StringView;
-using NormalizerBuffer = StringBuffer::StringBuffer;
+namespace normalizer {
+using NormalizerView = ::string_view::StringView;
+using NormalizerBuffer = ::string_buffer::StringBuffer;
 
 enum class UnicodeForm { NFC, NFD };
 
@@ -32,7 +32,7 @@ private:
     UnicodeForm form_;
 };
 
-namespace Details {
+namespace details {
 
 struct Decomposition {
     char32_t composed;
@@ -169,8 +169,8 @@ std::u32string applyCaseFolding(const std::u32string& input);
 
 std::u32string applyDiacriticRemoval(const std::u32string& input);
 
-}  // namespace Details
+}  // namespace details
 
-}  // namespace Normalizer
+}  // namespace normalizer
 
 #endif  // NORMALIZER_HPP

@@ -1,9 +1,18 @@
+/*
+ g++ -std=c++17 -Wall -Wextra -I../../../main page_manager_test.cpp 
+ ../../../main/model/storage/page_manager/page_manager.cpp 
+ ../../../main/model/storage/page/page.cpp 
+ ../../../main/model/storage/page_buffer/page_buffer.cpp 
+ ../../../main/model/storage/disk_manager/disk_manager.cpp -o manager_test
+*/
+
+
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <iostream>
 
-#include "src/Main/Model/Storage/PageManager/PageManager.hpp"
+#include "../../../main/model/storage/page_manager/page_manager.hpp"
 
 // ---------------------------------------------------------------------------
 // Mini-infraestrutura de testes

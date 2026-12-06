@@ -1,4 +1,9 @@
-#include "src/Main/Model/Structures/PriorityList/PriorityList.hpp"
+/*
+  g++ -std=c++17 -Wall -Wextra -I../../../main priority_list_test.cpp 
+  ../../../main/model/structures/priority_list/priority_list.cpp  -o priority_test
+*/
+
+#include "../../../main/model/structures/priority_list/priority_list.hpp"
 
 #include <iostream>
 #include <stdexcept>

@@ -1,17 +1,27 @@
+/*
+  Compile com g++ -std=c++17 -Wall -Wextra -Wpedantic \
+  -I../../../main \
+  project_test.cpp \
+  ../../../main/model/entities/project/project.cpp \
+  ../../../main/model/entities/task/task.cpp \
+  -o project_test && ./project_test
+*/
+
 #include <chrono>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Entities/Project/Project.hpp"
+#include "../../../main/model/entities/project/project.hpp"
 
-using Proj = ::Project::Project;
-using ::Project::ProjectStatus;
-using ::Project::TaskId;
-using ::Project::Clock;
-using ::Project::TimePoint;
-using ::Project::toString;
+using ::project::Clock;
+using ::project::Project;
+using ::project::ProjectStatus;
+using ::project::TaskId;
+using ::project::TimePoint;
+using ::project::toString;
 using std::chrono::hours;
 
 namespace {
@@ -45,11 +55,11 @@ int g_failed = 0;
         }                                                                        \
     } while (0)
 
-// AJUSTE AQUI caso TaskId seja construído de outra forma.
+// AJUSTE AQUI se ::task::TaskId tiver outro construtor (ex.: uint64_t ou outro tipo).
 TaskId makeTask(const std::string& value) { return TaskId(value); }
 
-Proj makeProject(TimePoint createdAt = Clock::now()) {
-    return Proj(1, "Meu Projeto", "Descricao", std::nullopt, createdAt);
+Project makeProject(TimePoint createdAt = Clock::now()) {
+    return Project(1, "Meu Projeto", "Descricao", std::nullopt, createdAt);
 }
 
 void run(const char* name, void (*test)()) {
@@ -63,33 +73,36 @@ void testToString() {
     CHECK(toString(ProjectStatus::Active) == "Active");
     CHECK(toString(ProjectStatus::Completed) == "Completed");
     CHECK(toString(ProjectStatus::Archived) == "Archived");
+    CHECK(toString(static_cast<ProjectStatus>(255)) == "Unknown");
 }
 
 // --- Construtor ---
 
 void testConstructorValid() {
     const auto now = Clock::now();
-    Proj p(7, "  Nome  ", "desc", now + hours(1), now);
+    Project p(7, "  Nome  ", "desc", now + hours(1), now);
     CHECK(p.id() == 7);
-    CHECK(p.name() == "Nome");  // trim
+    CHECK(p.name() == "Nome");
     CHECK(p.description() == "desc");
+    CHECK(p.status() == ProjectStatus::Active);
     CHECK(p.isActive());
+    CHECK(p.taskIds().empty());
     CHECK(p.taskCount() == 0);
     CHECK(p.createdAt() == now);
     CHECK(p.updatedAt() == now);
-    CHECK(p.deadline().has_value());
+    CHECK(p.deadline() == now + hours(1));
 }
 
 void testConstructorInvalid() {
     const auto now = Clock::now();
-    CHECK_THROWS(std::invalid_argument, Proj(Proj::kInvalidId, "X", {}, std::nullopt, now));
-    CHECK_THROWS(std::invalid_argument, Proj(1, "   ", {}, std::nullopt, now));
+    CHECK_THROWS(std::invalid_argument, Project(Project::kInvalidId, "X", {}, std::nullopt, now));
+    CHECK_THROWS(std::invalid_argument, Project(1, "   ", {}, std::nullopt, now));
     CHECK_THROWS(std::invalid_argument,
-                 Proj(1, std::string(Proj::kMaxNameLength + 1, 'a'), {}, std::nullopt, now));
+                 Project(1, std::string(Project::kMaxNameLength + 1, 'a'), {}, std::nullopt, now));
     CHECK_THROWS(std::invalid_argument,
-                 Proj(1, "X", std::string(Proj::kMaxDescriptionLength + 1, 'a'),
+                 Project(1, "X", std::string(Project::kMaxDescriptionLength + 1, 'a'),
                          std::nullopt, now));
-    CHECK_THROWS(std::invalid_argument, Proj(1, "X", {}, now - hours(1), now));
+    CHECK_THROWS(std::invalid_argument, Project(1, "X", {}, now - hours(1), now));
 }
 
 // --- restore ---
@@ -97,33 +110,40 @@ void testConstructorInvalid() {
 void testRestore() {
     const auto created = Clock::now();
     const auto updated = created + hours(2);
-    auto p = Proj::restore(3, "Nome", "desc", ProjectStatus::Completed, std::nullopt,
-                              created, updated, {makeTask("a"), makeTask("b")});
+    const auto tA = makeTask("a");
+    const auto tB = makeTask("b");
+
+    auto p = Project::restore(3, "Nome", "desc", ProjectStatus::Completed, std::nullopt,
+                              created, updated, {tA, tB});
+    CHECK(p.status() == ProjectStatus::Completed);
     CHECK(p.isCompleted());
+    CHECK(p.createdAt() == created);
     CHECK(p.updatedAt() == updated);
     CHECK(p.taskCount() == 2);
-    CHECK(p.hasTask(makeTask("a")));
+    CHECK(p.taskIds().size() == 2);
+    CHECK(p.hasTask(tA));
+    CHECK(p.hasTask(tB));
 
     CHECK_THROWS(std::invalid_argument,
-                 Proj::restore(3, "Nome", "", ProjectStatus::Active, std::nullopt,
+                 Project::restore(3, "Nome", "", ProjectStatus::Active, std::nullopt,
                                   created, created - hours(1), {}));
     CHECK_THROWS(std::invalid_argument,
-                 Proj::restore(3, "Nome", "", ProjectStatus::Active, std::nullopt,
-                                  created, created, {makeTask("a"), makeTask("a")}));
+                 Project::restore(3, "Nome", "", ProjectStatus::Active, std::nullopt,
+                                  created, created, {tA, tA}));
 }
 
 // --- Consultas ---
 
 void testIsOverdue() {
     const auto now = Clock::now();
-    Proj p(1, "X", {}, now + hours(1), now);
+    Project p(1, "X", {}, now + hours(1), now);
     CHECK(!p.isOverdue(now));
     CHECK(p.isOverdue(now + hours(2)));
 
     p.complete(now);
-    CHECK(!p.isOverdue(now + hours(2)));  // só Active pode estar atrasado
+    CHECK(!p.isOverdue(now + hours(2)));
 
-    Proj semPrazo = makeProject(now);
+    Project semPrazo = makeProject(now);
     CHECK(!semPrazo.isOverdue(now + hours(100)));
 }
 
@@ -131,31 +151,45 @@ void testIsOverdue() {
 
 void testMetadata() {
     const auto t0 = Clock::now();
-    Proj p = makeProject(t0);
+    Project p = makeProject(t0);
+
+    // clearDeadline sem prazo não deve alterar updatedAt_
+    p.clearDeadline(t0 + hours(10));
+    CHECK(p.updatedAt() == t0);
 
     p.rename("  Novo  ", t0 + hours(1));
     CHECK(p.name() == "Novo");
     CHECK(p.updatedAt() == t0 + hours(1));
-    CHECK_THROWS(std::invalid_argument, p.rename("   "));
+    CHECK_THROWS(std::invalid_argument, p.rename("   ", t0 + hours(2)));
 
     p.setDescription("outra", t0 + hours(2));
     CHECK(p.description() == "outra");
     CHECK_THROWS(std::invalid_argument,
-                 p.setDescription(std::string(Proj::kMaxDescriptionLength + 1, 'a')));
+                 p.setDescription(std::string(Project::kMaxDescriptionLength + 1, 'a'),
+                                  t0 + hours(3)));
 
+    // Prazo é validado contra createdAt_ (t0)
     p.setDeadline(t0 + hours(5), t0 + hours(3));
     CHECK(p.deadline() == t0 + hours(5));
-    CHECK_THROWS(std::invalid_argument, p.setDeadline(t0 - hours(1)));
+    CHECK(p.updatedAt() == t0 + hours(3));
+    CHECK_THROWS(std::invalid_argument, p.setDeadline(t0 - hours(1), t0 + hours(4)));
 
     p.clearDeadline(t0 + hours(4));
     CHECK(!p.deadline().has_value());
+    CHECK(p.updatedAt() == t0 + hours(4));
+
+    // Projeto Completed ainda permite editar metadados
+    p.complete(t0 + hours(5));
+    p.rename("Concluido Atualizado", t0 + hours(6));
+    CHECK(p.name() == "Concluido Atualizado");
+    CHECK(p.updatedAt() == t0 + hours(6));
 }
 
 void testTouchNeverGoesBackwards() {
     const auto t0 = Clock::now();
-    Proj p = makeProject(t0);
+    Project p = makeProject(t0);
     p.rename("Novo", t0 + hours(5));
-    p.rename("Outro", t0 + hours(1));  // 'now' mais antigo
+    p.rename("Outro", t0 + hours(1));
     CHECK(p.updatedAt() == t0 + hours(5));
 }
 
@@ -163,41 +197,55 @@ void testTouchNeverGoesBackwards() {
 
 void testTasks() {
     const auto t0 = Clock::now();
-    Proj p = makeProject(t0);
+    Project p = makeProject(t0);
+    const auto t1 = makeTask("t1");
+    const auto t2 = makeTask("t2");
+    const auto t3 = makeTask("t3");
+    const auto missing = makeTask("inexistente");
 
-    CHECK(p.addTask(makeTask("t1"), t0 + hours(1)));
-    CHECK(p.hasTask(makeTask("t1")));
+    CHECK_THROWS(std::invalid_argument, p.addTask(makeTask("   "), t0 + hours(1)));
+
+    CHECK(p.addTask(t1, t0 + hours(1)));
+    CHECK(p.hasTask(t1));
     CHECK(p.taskCount() == 1);
     CHECK(p.updatedAt() == t0 + hours(1));
-    CHECK(!p.addTask(makeTask("t1"), t0 + hours(2)));  // duplicada
+    CHECK(!p.addTask(t1, t0 + hours(2)));
     CHECK(p.taskCount() == 1);
 
-    CHECK(!p.removeTask(makeTask("inexistente")));
-    CHECK(p.removeTask(makeTask("t1"), t0 + hours(3)));
-    CHECK(!p.hasTask(makeTask("t1")));
+    CHECK(!p.removeTask(missing, t0 + hours(3)));
+    CHECK(p.removeTask(t1, t0 + hours(3)));
+    CHECK(!p.hasTask(t1));
     CHECK(p.taskCount() == 0);
+    CHECK(p.updatedAt() == t0 + hours(3));
+
+    (void)t2;
+    (void)t3;
 }
 
 void testTasksRestrictedByStatus() {
-    Proj p = makeProject();
-    p.addTask(makeTask("t1"));
+    Project p = makeProject();
+    const auto t1 = makeTask("t1");
+    const auto t2 = makeTask("t2");
+    const auto t3 = makeTask("t3");
 
+    p.addTask(t1);
     p.complete();
-    CHECK_THROWS(std::logic_error, p.addTask(makeTask("t2")));  // Completed não aceita novas
-    CHECK(p.removeTask(makeTask("t1")));                         // mas aceita remoção
+    CHECK_THROWS(std::logic_error, p.addTask(t2));
+    CHECK(p.removeTask(t1));
 
     p.archive();
-    CHECK_THROWS(std::logic_error, p.addTask(makeTask("t3")));
-    CHECK_THROWS(std::logic_error, p.removeTask(makeTask("t3")));
+    CHECK(p.isArchived());
+    CHECK_THROWS(std::logic_error, p.addTask(t3));
+    CHECK_THROWS(std::logic_error, p.removeTask(t3));
 }
 
 // --- Transições ---
 
 void testTransitions() {
-    Proj p = makeProject();
+    Project p = makeProject();
 
-    CHECK_THROWS(std::logic_error, p.reopen());     // Active -> reopen inválido
-    CHECK_THROWS(std::logic_error, p.unarchive());  // Active -> unarchive inválido
+    CHECK_THROWS(std::logic_error, p.reopen());
+    CHECK_THROWS(std::logic_error, p.unarchive());
 
     p.complete();
     CHECK(p.isCompleted());
@@ -217,7 +265,7 @@ void testTransitions() {
 }
 
 void testArchivedBlocksMetadataEdits() {
-    Proj p = makeProject();
+    Project p = makeProject();
     p.archive();
     CHECK_THROWS(std::logic_error, p.rename("Novo"));
     CHECK_THROWS(std::logic_error, p.setDescription("x"));
@@ -228,10 +276,10 @@ void testArchivedBlocksMetadataEdits() {
 // --- Igualdade ---
 
 void testEquality() {
-    Proj a(1, "A");
-    Proj b(1, "B");
-    Proj c(2, "A");
-    CHECK(a == b);  // igualdade por id
+    Project a(1, "A");
+    Project b(1, "B");
+    Project c(2, "A");
+    CHECK(a == b);
     CHECK(a != c);
 }
 

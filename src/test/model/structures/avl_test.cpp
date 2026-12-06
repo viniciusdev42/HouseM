@@ -1,3 +1,6 @@
+/* Compile com g++ -std=c++17 -Wall -Wextra avl_test.cpp ../../../main/model/structures/avl/avl.cpp -o avl_test
+*/
+
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -5,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-#include "src/Main/Model/Structures/Avl/Avl.hpp"
+#include "../../../main/model/structures/avl/avl.hpp"
 
 // ----------------------------------------------------------------------------
 // Mini-framework: CHECK registra falhas sem interromper o teste.

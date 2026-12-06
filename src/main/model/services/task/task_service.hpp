@@ -8,15 +8,15 @@
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Repositories/ITaskRepository.hpp"
-#include "src/Main/Model/Entities/Task/Task.hpp"
+#include "../../repository/task_repository.hpp"
+#include "../../entities/task/task.hpp"
 
-namespace TaskService {
+namespace task_service {
 
 // Lançada quando uma operação exige uma tarefa que não existe no repositório.
 class TaskNotFoundException : public std::runtime_error {
 public:
-    explicit TaskNotFoundException(const Task::TaskId& id)
+    explicit TaskNotFoundException(const task::TaskId& id)
         : std::runtime_error("Task not found: " + id.value()) {}
 };
 
@@ -28,50 +28,50 @@ public:
 // ---------------------------------------------------------------------------
 class TaskService {
 public:
-    using Clock = Task::Task::Clock;
-    using TimePoint = Task::Task::TimePoint;
+    using Clock = task::Task::Clock;
+    using TimePoint = task::Task::TimePoint;
     using NowProvider = std::function<TimePoint()>;
 
     // Lança std::invalid_argument se o repositório for nulo.
-    explicit TaskService(std::shared_ptr<Task::ITaskRepository> repository,
+    explicit TaskService(std::shared_ptr<task_repository::ITaskRepository> repository,
                          NowProvider nowProvider = [] { return Clock::now(); });
 
     // Criação
-    Task::Task createTask(Task::TaskId id,
+    task::Task createTask(task::TaskId id,
                           std::string title,
                           std::string description,
-                          Task::Priority priority,
+                          task::Priority priority,
                           std::optional<TimePoint> deadline = std::nullopt);
 
     // Transições de estado
-    Task::Task startTask(const Task::TaskId& id);
-    Task::Task completeTask(const Task::TaskId& id);
+    task::Task startTask(const task::TaskId& id);
+    task::Task completeTask(const task::TaskId& id);
 
     // Atualizações
-    Task::Task updateTaskTitle(const Task::TaskId& id, std::string newTitle);
-    Task::Task updateTaskDescription(const Task::TaskId& id, std::string newDescription);
-    Task::Task updateTaskPriority(const Task::TaskId& id, Task::Priority newPriority);
-    Task::Task updateTaskDeadline(const Task::TaskId& id, std::optional<TimePoint> newDeadline);
+    task::Task updateTaskTitle(const task::TaskId& id, std::string newTitle);
+    task::Task updateTaskDescription(const task::TaskId& id, std::string newDescription);
+    task::Task updateTaskPriority(const task::TaskId& id, task::Priority newPriority);
+    task::Task updateTaskDeadline(const task::TaskId& id, std::optional<TimePoint> newDeadline);
 
     // Consultas
-    std::optional<Task::Task> getTaskById(const Task::TaskId& id) const;
-    std::vector<Task::Task> listAllTasks() const;
-    std::vector<Task::Task> listPendingTasks() const;
-    std::vector<Task::Task> listCompletedTasks() const;
-    std::vector<Task::Task> listOverdueTasks() const;
+    std::optional<task::Task> getTaskById(const task::TaskId& id) const;
+    std::vector<task::Task> listAllTasks() const;
+    std::vector<task::Task> listPendingTasks() const;
+    std::vector<task::Task> listCompletedTasks() const;
+    std::vector<task::Task> listOverdueTasks() const;
 
 private:
-    using Mutation = std::function<void(Task::Task&, TimePoint)>;
+    using Mutation = std::function<void(task::Task&, TimePoint)>;
 
     // Carrega a tarefa, aplica a mutação, persiste e retorna o resultado.
-    Task::Task modifyTask(const Task::TaskId& id, const Mutation& mutation);
+    task::Task modifyTask(const task::TaskId& id, const Mutation& mutation);
 
-    std::vector<Task::Task> listWhere(const std::function<bool(const Task::Task&)>& predicate) const;
+    std::vector<task::Task> listWhere(const std::function<bool(const task::Task&)>& predicate) const;
 
-    std::shared_ptr<Task::ITaskRepository> repository_;
+    std::shared_ptr<task_repository::ITaskRepository> repository_;
     NowProvider nowProvider_;
 };
 
-}  // namespace TaskService
+}  // namespace task_service
 
 #endif // TASK_SERVICE_HPP

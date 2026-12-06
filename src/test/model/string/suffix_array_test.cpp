@@ -1,10 +1,17 @@
+/*
+  g++ -std=c++17 -I../../../main suffix_array_test.cpp 
+  ../../../main/model/structures/string/indexing/suffix_array.cpp 
+  ../../../main/model/structures/string/core/view/string_view.cpp -o suffix_test
+
+*/
+
 #include <algorithm>
 #include <iostream>
 #include <numeric>
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Structures/String/Indexing/SuffixArray.hpp"
+#include "../../../main/model/structures/string/indexing/suffix_array.hpp"
 
 namespace {
 
@@ -21,9 +28,13 @@ int g_checks = 0;
     } while (0)
 
 using Vec = std::vector<int>;
+using suffix_array::SuffixArray;
+using suffix_array::SuffixView;
 
 // A string precisa continuar viva enquanto o SuffixArray for usado.
-SuffixView view(const std::string& s) { return SuffixView(s.data(), s.size()); }
+SuffixView view(const std::string& s) {
+    return SuffixView(s.data(), s.size());
+}
 
 // Referência ingênua: ordena os sufixos comparando as strings diretamente.
 // Usa comparação sem sinal (como o SuffixArray, que usa unsigned char).

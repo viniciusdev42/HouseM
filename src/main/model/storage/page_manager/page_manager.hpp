@@ -4,14 +4,14 @@
 #include <cstdint>
 #include <vector>
 
-#include "src/Main/Model/Storage/Page/Page.hpp"
-#include "src/Main/Model/Storage/Page/PageBuffer.hpp"
+#include "../page/page.hpp"
+#include "../page_buffer/page_buffer.hpp"
 
 /**
- * Gerenciador de Pages.
+ * Gerenciador de paginas.
  *
- * Responsável por alocar/liberar pageIds e por obter Pages por meio do
- * PageBuffer, que é quem mantém as Pages em memória e as persiste por meio de DiskManager.
+ * Responsável por alocar/liberar pageIds e por obter paginas por meio do
+ * buffer de paginas, que é quem mantém as paginas na memória e as persiste por meio do gerenciador de disco.
  */
 class PageManager {
 public:
@@ -21,28 +21,28 @@ public:
     PageManager& operator=(const PageManager&) = delete;
 
     /**
-     * Aloca uma Page nova e vazia diretamente no PageBuffer (já inicializada
-     * com seu pageId e marcada como suja). Reaproveita o id de uma Page
+     * Aloca uma pagina nova e vazia diretamente no buffer de paginas (já inicializada
+     * com seu pageId e marcada como suja). Reaproveita o id de uma pagina
      * previamente liberada, se houver.
      *
-     * A Page retornada permanece pinada; o chamador deve liberá-la com
+     * A pagina retornada permanece fixada; o chamador deve liberá-la com
      * PageBuffer::unpin() quando terminar de utilizá-la.
      *
-     * @return Ponteiro para a Page; nullptr se não for possível alocar
+     * @return Ponteiro para a pagina; nullptr se não for possível alocar
      *         (falta de memória, esgotamento de ids, ou nenhum frame
      *         disponível no buffer).
      */
     Page* allocatePage();
 
-    /** Obtém uma Page pelo identificador através do PageBuffer (retorna pinada). */
+    /** Obtém uma pagina pelo identificador através do buffer de paginas (retorna fixada). */
     Page* getPage(std::uint32_t pageId);
 
     /**
-     * Devolve o pageId à free list. Se a Page ainda estiver no buffer, ela é
+     * Devolve o pageId à free list. Se a pagina ainda estiver no buffer, ela é
      * descartada sem ser gravada em disco.
      *
-     * @return true em caso de sucesso; false se o pageId não existir, a Page
-     *         já estiver liberada ou ainda estiver pinada.
+     * @return true em caso de sucesso; false se o pageId não existir, a pagina
+     *         já estiver liberada ou ainda estiver fixada.
      */
     bool freePage(std::uint32_t pageId);
 

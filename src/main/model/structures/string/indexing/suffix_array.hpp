@@ -20,11 +20,11 @@
 #include <cstddef>
 #include <vector>
 
-#include "src/Main/Model/Structures/String/Core/View/StringView.hpp"
+#include "../core/view/string_view.hpp"
 
-namespace SuffixArray {
+namespace suffix_array {
 
-using SuffixView = StringView::StringView;
+using SuffixView = ::string_view::StringView;
 
 class SuffixArray {
 public:
@@ -69,6 +69,6 @@ private:
     
 };    
 
-} // namespace SuffixArray
+} // namespace suffix_array
 
 #endif // SUFFIX_ARRAY_HPP

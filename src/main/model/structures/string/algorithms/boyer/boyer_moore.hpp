@@ -10,13 +10,13 @@
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Structures/String/Core/View/StringView.hpp"
-#include "src/Main/Model/Structures/String/Core/Array/DynamicArray.hpp"
+#include "../../core/view/string_view.hpp"
+#include "../../core/array/dynamic_array.hpp"
 
-namespace BoyerMoore {
+namespace boyer_moore {
 
-using BoyerView = StringView::StringView;
-using BoyerArray = DynamicArray::IndexArray;
+using BoyerView = ::string_view::StringView;
+using BoyerArray = ::dynamic_array::IndexArray;
 
 class BoyerMoore {
 public:
@@ -89,6 +89,6 @@ private:
 
 [[nodiscard]] BoyerArray find_all(BoyerView text, BoyerView pattern);
 
-}  // namespace BoyerMoore
+}  // namespace boyer_moore
 
 #endif  // BOYER_MOORE_HPP

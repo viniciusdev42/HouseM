@@ -8,9 +8,13 @@
 #include <set>
 #include <vector>
 
-#include "src/Main/Model/Repositories/ITaskRepository.hpp"
+#include "../../repository/task_repository.hpp"
 
-namespace SchedulerService {
+namespace scheduler_service {
+
+using Task = ::task::Task;
+using TaskId = ::task::TaskId;
+using Priority = ::task::Priority;
 
 // ---------------------------------------------------------------------------
 // ScheduledTask: visão de uma tarefa dentro do agendamento.
@@ -48,7 +52,7 @@ struct ScheduledTaskOrder {
 // ---------------------------------------------------------------------------
 class SchedulerService {
 public:
-    using Repository = TaskRepository::ITaskRepository;
+    using Repository = ::task_repository::ITaskRepository;
     using Clock = Repository::Clock;
     using TimePoint = Repository::TimePoint;
     using Duration = Clock::duration;
@@ -132,6 +136,6 @@ private:
     Storage storage_;
 };
 
-}  // namespace SchedulerService
+}  // namespace scheduler_service
 
-#endif // SCHEDULER_SERVICE_HPP
+#endif  // SCHEDULER_SERVICE_HPP

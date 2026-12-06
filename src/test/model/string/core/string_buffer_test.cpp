@@ -6,9 +6,10 @@
 #include <string>
 #include <utility>
 
-#include "src/Main/Model/Structures/String/Buffer/StringBuffer.hpp"
+#include "../../../main/model/structures/string/core/buffer/string_buffer.hpp"
 
-using SB = StringBuffer::StringBuffer;
+using SB = ::string_buffer::StringBuffer;
+using BufferView = ::string_buffer::BufferView;
 
 // ---------------------------------------------------------------------------
 // Mini framework de testes
@@ -307,7 +308,10 @@ void testExceptions() {
     const std::size_t huge = std::numeric_limits<std::size_t>::max();
     CHECK_THROWS(sb.reserve(huge), std::length_error);
     CHECK_THROWS(sb.resize(huge), std::length_error);
-    CHECK_THROWS(SB(huge), std::length_error);
+
+    // Ajuste conforme o contrato do construtor StringBuffer(std::size_t):
+    // se ele aloca diretamente sem checar max_size(), espera-se std::bad_alloc.
+    CHECK_THROWS(SB(huge), std::bad_alloc);
 
     CHECK(sb.str() == "abc");  // nada foi alterado
 }

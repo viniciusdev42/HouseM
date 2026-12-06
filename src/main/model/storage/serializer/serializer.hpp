@@ -9,8 +9,8 @@
 #include <type_traits>
 #include <vector>
 
-#include "src/Main/Model/Structures/BTree/BTreeNode.hpp"
-#include "src/Main/Model/Storage/Page/Page.hpp"
+#include "../../structures/b_tree/b_tree_node.hpp"
+#include "../page/page.hpp"
 
 /**
  * Serializa um BTreeNode como um registro de uma Page e o reconstrói depois.

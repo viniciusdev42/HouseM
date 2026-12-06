@@ -1,3 +1,14 @@
+/*
+
+g++ -std=c++17 -I../../../main dependency_service_test.cpp 
+../../../main/model/services/dependency/dependency_service.cpp 
+../../../main/model/repository/task_repository.hpp 
+../../../main/model/entities/dependency/dependency.cpp 
+../../../main/model/entities/task/task.cpp 
+../../../main/model/structures/graph/graph.cpp -o dependency_test
+
+*/
+
 #include <algorithm>
 #include <iostream>
 #include <set>
@@ -5,12 +16,14 @@
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Services/Dependency/DependencyService.hpp"
+#include "../../../main/model/services/dependency/dependency_service.hpp"
+#include "../../../main/model/repository/task_repository.hpp"
 
-using Dependency::DependencyService;
-using TaskId = DependencyService::TaskId;
-using TaskEntity = Task::Task;
-using Repository = ITaskRepository::InMemoryTaskRepository;
+using DependencyServiceClass = ::dependency_service::DependencyService;
+using TaskId = DependencyServiceClass::TaskId;
+using TaskEntity = ::task::Task;
+using Repository = ::task_repository::InMemoryTaskRepository;
+using TaskNotFoundError = ::task_repository::TaskNotFoundError;
 
 // --- Mini framework --------------------------------------------------------
 
@@ -59,7 +72,7 @@ struct Fixture {
     Fixture() {
         for (const char* name : {"A", "B", "C", "D"}) {
             repo.add(TaskEntity::create(id(name), "titulo", "descricao",
-                                        Task::Priority::Medium));
+                                        ::task::Priority::Medium));
         }
     }
 };
@@ -80,7 +93,7 @@ static bool contains(const std::vector<std::string>& v, const std::string& x) {
 
 static void test_addDependency_registersDependency() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     CHECK(service.addDependency(id("A"), id("B")));
     CHECK(service.hasDependency(id("A"), id("B")));
@@ -89,7 +102,7 @@ static void test_addDependency_registersDependency() {
 
 static void test_addDependency_duplicateReturnsFalse() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     CHECK(service.addDependency(id("A"), id("B")));
     CHECK(!service.addDependency(id("A"), id("B")));
@@ -97,22 +110,22 @@ static void test_addDependency_duplicateReturnsFalse() {
 
 static void test_addDependency_invalidPairThrows() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     CHECK_THROWS(service.addDependency(id("A"), id("A")), std::invalid_argument);
 }
 
 static void test_addDependency_unknownTaskThrows() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
-    CHECK_THROWS(service.addDependency(id("A"), id("X")), ITaskRepository::TaskNotFoundError);
-    CHECK_THROWS(service.addDependency(id("X"), id("A")), ITaskRepository::TaskNotFoundError);
+    CHECK_THROWS(service.addDependency(id("A"), id("X")), TaskNotFoundError);
+    CHECK_THROWS(service.addDependency(id("X"), id("A")), TaskNotFoundError);
 }
 
 static void test_addDependency_cycleThrows() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     service.addDependency(id("A"), id("B"));
     service.addDependency(id("B"), id("C"));
@@ -123,7 +136,7 @@ static void test_addDependency_cycleThrows() {
 
 static void test_removeDependency() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     service.addDependency(id("A"), id("B"));
 
@@ -135,7 +148,7 @@ static void test_removeDependency() {
 
 static void test_removeTaskDependencies() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     service.addDependency(id("A"), id("B"));
     service.addDependency(id("B"), id("C"));
@@ -152,7 +165,7 @@ static void test_removeTaskDependencies() {
 
 static void test_getDependencies_and_getDependents() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     service.addDependency(id("A"), id("C"));
     service.addDependency(id("B"), id("C"));
@@ -167,7 +180,7 @@ static void test_getDependencies_and_getDependents() {
 
 static void test_hasPath_transitive() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     service.addDependency(id("A"), id("B"));
     service.addDependency(id("B"), id("C"));
@@ -179,7 +192,7 @@ static void test_hasPath_transitive() {
 
 static void test_detectCycle() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     service.addDependency(id("A"), id("B"));
     service.addDependency(id("B"), id("C"));
@@ -193,7 +206,7 @@ static void test_detectCycle() {
 
 static void test_blockedAndAvailableTasks() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     service.addDependency(id("A"), id("B"));
     service.addDependency(id("B"), id("C"));
@@ -217,17 +230,17 @@ static void test_blockedAndAvailableTasks() {
 
 static void test_blockedTasks_missingTaskThrows() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     service.addDependency(id("A"), id("B"));
     f.repo.remove(id("B"));  // o serviço não é avisado
 
-    CHECK_THROWS(service.getBlockedTasks({}), ITaskRepository::TaskNotFoundError);
+    CHECK_THROWS(service.getBlockedTasks({}), TaskNotFoundError);
 }
 
 static void test_getTopologicalOrder() {
     Fixture f;
-    DependencyService service(f.repo);
+    DependencyServiceClass service(f.repo);
 
     service.addDependency(id("A"), id("B"));
     service.addDependency(id("A"), id("C"));

@@ -1,4 +1,13 @@
 /*
+  g++ -std=c++17 -Wall -Wextra -I../../../main page_buffer_test.cpp 
+  ../../../main/model/storage/page_buffer/page_buffer.cpp 
+  ../../../main/model/storage/page/page.cpp 
+  ../../../main/model/storage/disk_manager/disk_manager.cpp -o buffer_test
+
+*/
+
+
+/*
  * Cada teste usa um arquivo temporário próprio, removido ao final.
  * O código de saída é 0 se todos os testes passarem e 1 caso contrário.
  *
@@ -13,7 +22,7 @@
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Storage/PageBuffer/PageBuffer.hpp"
+#include "../../../main/model/storage/page_buffer/page_buffer.hpp"
 
 // ---------------------------------------------------------------------------
 // Mini-framework de testes

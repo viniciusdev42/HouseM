@@ -1,8 +1,15 @@
+/*
+ g++ -std=c++17 -I../../../main normalizer_test.cpp ../../../main/model/structures/string/normalization/normalizer.cpp 
+ ../../../main/model/structures/string/core/buffer/string_buffer.cpp 
+ ../../../main/model/structures/string/core/view/string_view.cpp -o normalizer_test
+
+*/
+
 #include <iostream>
 #include <stdexcept>
 #include <string>
 
-#include "src/Main/Model/Structures/String/Normalization/Normalizer.hpp"
+#include "../../../main/model/structures/string/normalization/normalizer.hpp"
 
 namespace {
 
@@ -29,8 +36,9 @@ int g_total = 0;
         }                                                                        \
     } while (0)
 
-using Normalizer::Normalizer;
-using Normalizer::UnicodeForm;
+using normalizer::Normalizer;
+using normalizer::NormalizerBuffer;
+using normalizer::UnicodeForm;
 
 // Atalho: executa a operação e devolve o resultado como std::string.
 std::string toStr(const NormalizerBuffer& b) { return b.str(); }
@@ -95,11 +103,11 @@ void testInvalidUtf8() {
     std::cout << "UTF-8 invalido\n";
     Normalizer n;
 
-    CHECK_THROWS(n.normalize("\xFF"));              // byte inicial invalido
-    CHECK_THROWS(n.caseFold("\xC3"));               // sequencia truncada
-    CHECK_THROWS(n.removeDiacritics("\xC3\x28"));   // continuacao invalida
-    CHECK_THROWS(n.normalizeUnicode("\xC0\x80"));   // sequencia overlong
-    CHECK_THROWS(n.equivalent("ok", "\xED\xA0\x80")); // surrogate
+    CHECK_THROWS(n.normalize("\xFF"));                  // byte inicial invalido
+    CHECK_THROWS(n.caseFold("\xC3"));                   // sequencia truncada
+    CHECK_THROWS(n.removeDiacritics("\xC3\x28"));       // continuacao invalida
+    CHECK_THROWS(n.normalizeUnicode("\xC0\x80"));       // sequencia overlong
+    CHECK_THROWS(n.equivalent("ok", "\xED\xA0\x80"));   // surrogate
 }
 
 } // namespace

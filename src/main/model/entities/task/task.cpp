@@ -1,6 +1,6 @@
-#include "Task.hpp"
+#include "task.hpp"
 
-namespace Task {
+namespace task {
 
 namespace {
 
@@ -136,4 +136,4 @@ void Task::ensureNotCompleted(const char* operation) const {
     }
 }
 
-}  // namespace Task
+}  // namespace task

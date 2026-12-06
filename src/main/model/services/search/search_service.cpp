@@ -1,4 +1,4 @@
-#include "SearchService.hpp"
+#include "search_service.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -6,29 +6,29 @@
 #include <stdexcept>
 #include <utility>
 
-namespace SearchService {
+namespace search_service {
 
 namespace {
 
-using IdSet = std::set<TaskId>;
+using IdSet = std::set<SearchService::TaskId>;
 
 // ---------- Conversões de view (únicos pontos que conhecem cada tipo) ----------
 // Se o construtor de alguma StringView for diferente, só estas funções mudam.
 
-KView toView(const std::string& text) {
-    return KView(text.data(), text.size());
+kmp::KView toView(const std::string& text) {
+    return kmp::KView(text.data(), text.size());
 }
 
 KarpView toKarpView(const std::string& text) {
     return KarpView(text.data(), text.size());
 }
 
-LevenView toLevenView(const std::string& text) {
-    return LevenView(text.data(), text.size());
+levenshtein::LevenView toLevenView(const std::string& text) {
+    return levenshtein::LevenView(text.data(), text.size());
 }
 
-TokenizerView toTokenizerView(const std::string& text) {
-    return TokenizerView(text.data(), text.size());
+tokenizer::TokenizerView toTokenizerView(const std::string& text) {
+    return tokenizer::TokenizerView(text.data(), text.size());
 }
 
 // ---------- Casamento de texto ----------
@@ -36,7 +36,7 @@ TokenizerView toTokenizerView(const std::string& text) {
 // Ambos os argumentos já devem estar normalizados (o chamador normaliza uma
 // única vez por tarefa, e não uma vez por padrão).
 bool kmpContains(const std::string& normalizedText, const std::string& normalizedTerm) {
-    return KMP::search(toView(normalizedText), toView(normalizedTerm)).size() > 0;
+    return kmp::search(toView(normalizedText), toView(normalizedTerm)).size() > 0;
 }
 
 // Ambos os argumentos já devem estar normalizados.
@@ -46,7 +46,7 @@ bool rabinKarpContains(const std::string& normalizedText, const std::string& nor
     if (normalizedPattern.size() > normalizedText.size()) {
         return false;
     }
-    return RabinKarp::find_first(toKarpView(normalizedText), toKarpView(normalizedPattern))
+    return rabin_karp::find_first(toKarpView(normalizedText), toKarpView(normalizedPattern))
         .has_value();
 }
 
@@ -88,9 +88,9 @@ bool endsWithSpace(const std::string& text) {
 // Configuração usada tanto na indexação quanto nas consultas: os dois lados
 // PRECISAM tokenizar igual, senão o índice não casa com a busca.
 // Pontuação é descartada; hífen/apóstrofo entre letras ficam no token.
-::Tokenizer::Text::TokenizerOptions indexTokenizerOptions() {
-    ::Tokenizer::Text::TokenizerOptions options;
-    options.punctuation = ::Tokenizer::Text::PunctuationMode::Discard;
+::tokenizer::text::TokenizerOptions indexTokenizerOptions() {
+    ::tokenizer::text::TokenizerOptions options;
+    options.punctuation = ::tokenizer::text::PunctuationMode::Discard;
     options.removeEmptyTokens = true;
     options.keepIntraWordConnectors = true;
     return options;
@@ -157,9 +157,10 @@ IdSet combineIds(const std::vector<IdSet>& sets, PatternMatchMode mode) {
 
 // Busca textual: o repositório não tem índice para texto, então varre findAll().
 template <typename Predicate>
-std::vector<Task> filterTasks(Repository& repository, Predicate predicate) {
-    std::vector<Task> result;
-    for (Task& task : repository.findAll()) {
+std::vector<SearchService::Task> filterTasks(const SearchService::Repository& repository,
+                                             Predicate predicate) {
+    std::vector<SearchService::Task> result;
+    for (SearchService::Task& task : repository.findAll()) {
         if (predicate(task)) {
             result.push_back(std::move(task));
         }
@@ -182,7 +183,7 @@ int compareIgnoreCase(const std::string& a, const std::string& b) {
     return a.size() < b.size() ? -1 : 1;
 }
 
-int compareByField(const Task& a, const Task& b, SortField field) {
+int compareByField(const SearchService::Task& a, const SearchService::Task& b, SortField field) {
     switch (field) {
         case SortField::Title:
             return compareIgnoreCase(a.title(), b.title());
@@ -216,9 +217,9 @@ SearchService::SearchService(const Repository& repository, const TextNormalizer&
 // ============================ Texto / Tokenizer ============================
 
 std::string SearchService::normalize(const std::string& text) const {
-    const TextNormalizer::NormalizerBuffer buffer =
-        normalizer_.normalize(TextNormalizer::NormalizerView(text.data(), text.size()));
-    const TextNormalizer::NormalizerView normalized = buffer.view();
+    const ::normalizer::NormalizerBuffer buffer =
+        normalizer_.normalize(::normalizer::NormalizerView(text.data(), text.size()));
+    const ::normalizer::NormalizerView normalized = buffer.view();
     return std::string(normalized.data(), normalized.size());
 }
 
@@ -272,33 +273,34 @@ std::vector<std::string> SearchService::extractIndexWords(const Task& task) cons
 
 // ============================ Buscas simples ============================
 
-std::optional<Task> SearchService::searchById(const TaskId& id) const {
+std::optional<SearchService::Task> SearchService::searchById(const TaskId& id) const {
     return repository_.findById(id);
 }
 
-std::vector<Task> SearchService::searchByTitle(const std::string& term) const {
+std::vector<SearchService::Task> SearchService::searchByTitle(const std::string& term) const {
     const std::string key = normalizeTerm(term, "searchByTitle");
     return filterTasks(repository_, [this, &key](const Task& task) {
         return normalize(task.title()).find(key) != std::string::npos;
     });
 }
 
-std::vector<Task> SearchService::searchByDescription(const std::string& term) const {
+std::vector<SearchService::Task> SearchService::searchByDescription(const std::string& term) const {
     const std::string key = normalizeTerm(term, "searchByDescription");
     return filterTasks(repository_, [this, &key](const Task& task) {
         return normalize(task.description()).find(key) != std::string::npos;
     });
 }
 
-std::vector<Task> SearchService::searchByStatus(Status status) const {
+std::vector<SearchService::Task> SearchService::searchByStatus(Status status) const {
     return repository_.findByStatus(status);
 }
 
-std::vector<Task> SearchService::searchByPriority(Priority priority) const {
+std::vector<SearchService::Task> SearchService::searchByPriority(Priority priority) const {
     return repository_.findByPriority(priority);
 }
 
-std::vector<Task> SearchService::searchByDeadline(TimePoint from, TimePoint to) const {
+std::vector<SearchService::Task> SearchService::searchByDeadline(TimePoint from,
+                                                                 TimePoint to) const {
     if (from > to) {
         throw std::invalid_argument(
             "SearchService::searchByDeadline: 'from' must not be later than 'to'");
@@ -322,8 +324,8 @@ std::vector<Task> SearchService::searchByDeadline(TimePoint from, TimePoint to) 
     return result;
 }
 
-std::vector<Task> SearchService::searchByPriorityRange(Priority from, Priority to,
-                                                       SortSpec spec) const {
+std::vector<SearchService::Task> SearchService::searchByPriorityRange(Priority from, Priority to,
+                                                                      SortSpec spec) const {
     const int lo = static_cast<int>(from);
     const int hi = static_cast<int>(to);
     if (lo > hi) {
@@ -339,9 +341,9 @@ std::vector<Task> SearchService::searchByPriorityRange(Priority from, Priority t
     return result;
 }
 
-std::vector<Task> SearchService::searchByTitleRange(const std::string& from,
-                                                    const std::string& to,
-                                                    SortSpec spec) const {
+std::vector<SearchService::Task> SearchService::searchByTitleRange(const std::string& from,
+                                                                   const std::string& to,
+                                                                   SortSpec spec) const {
     // Limites vazios são válidos aqui (normalize("") == ""), como antes.
     const std::string lowerBound = normalize(from);
     const std::string upperBound = normalize(to);
@@ -363,9 +365,9 @@ std::vector<Task> SearchService::searchByTitleRange(const std::string& from,
 
 // ======================= Substring / padrões (KMP, RK) =======================
 
-std::vector<Task> SearchService::searchBySubstring(const std::string& term,
-                                                   SubstringScope scope,
-                                                   SortSpec spec) const {
+std::vector<SearchService::Task> SearchService::searchBySubstring(const std::string& term,
+                                                                  SubstringScope scope,
+                                                                  SortSpec spec) const {
     const std::string key = normalizeTerm(term, "searchBySubstring");
 
     const bool inTitle = scope != SubstringScope::Description;
@@ -381,17 +383,18 @@ std::vector<Task> SearchService::searchBySubstring(const std::string& term,
     return result;
 }
 
-std::vector<Task> SearchService::searchByPattern(const std::string& pattern,
-                                                 SubstringScope scope,
-                                                 SortSpec spec) const {
+std::vector<SearchService::Task> SearchService::searchByPattern(const std::string& pattern,
+                                                                SubstringScope scope,
+                                                                SortSpec spec) const {
     requireNonEmptyTerm(pattern, "searchByPattern");
     return searchByPatterns({pattern}, PatternMatchMode::Any, scope, spec);
 }
 
-std::vector<Task> SearchService::searchByPatterns(const std::vector<std::string>& patterns,
-                                                  PatternMatchMode mode,
-                                                  SubstringScope scope,
-                                                  SortSpec spec) const {
+std::vector<SearchService::Task> SearchService::searchByPatterns(
+    const std::vector<std::string>& patterns,
+    PatternMatchMode mode,
+    SubstringScope scope,
+    SortSpec spec) const {
     if (patterns.empty()) {
         throw std::invalid_argument(
             "SearchService::searchByPatterns: at least one pattern is required");
@@ -438,7 +441,8 @@ SearchService::IdSet SearchService::idsForPrefix(const std::string& prefix) cons
     return ids;
 }
 
-std::vector<Task> SearchService::tasksWithIds(const IdSet& ids, SortSpec spec) const {
+std::vector<SearchService::Task> SearchService::tasksWithIds(const IdSet& ids,
+                                                             SortSpec spec) const {
     if (ids.empty()) {
         return {};
     }
@@ -448,9 +452,9 @@ std::vector<Task> SearchService::tasksWithIds(const IdSet& ids, SortSpec spec) c
     return result;
 }
 
-std::vector<Task> SearchService::searchByTerms(const std::string& query,
-                                               PatternMatchMode mode,
-                                               SortSpec spec) const {
+std::vector<SearchService::Task> SearchService::searchByTerms(const std::string& query,
+                                                              PatternMatchMode mode,
+                                                              SortSpec spec) const {
     std::vector<IdSet> perToken;
     for (const std::string& token : queryTokens(query, "searchByTerms")) {
         perToken.push_back(idsForToken(token));
@@ -458,9 +462,9 @@ std::vector<Task> SearchService::searchByTerms(const std::string& query,
     return tasksWithIds(combineIds(perToken, mode), spec);
 }
 
-std::vector<Task> SearchService::searchByPrefix(const std::string& query,
-                                                PatternMatchMode mode,
-                                                SortSpec spec) const {
+std::vector<SearchService::Task> SearchService::searchByPrefix(const std::string& query,
+                                                               PatternMatchMode mode,
+                                                               SortSpec spec) const {
     std::vector<IdSet> perPrefix;
     for (const std::string& prefix : queryTokens(query, "searchByPrefix")) {
         perPrefix.push_back(idsForPrefix(prefix));
@@ -489,7 +493,7 @@ std::vector<std::string> SearchService::suggest(const std::string& term,
             "SearchService::suggest: minSimilarity must be in [0, 1]");
     }
 
-    const LevenView termView = toLevenView(normalizedTerm);
+    const levenshtein::LevenView termView = toLevenView(normalizedTerm);
 
     std::vector<Candidate> candidates;
     for (std::string& word : index_.autocomplete("")) {
@@ -512,9 +516,9 @@ std::vector<std::string> SearchService::suggest(const std::string& term,
             continue;
         }
 
-        const LevenView wordView = toLevenView(word);
-        const std::size_t distance = Levenshtein::levenshtein_distance(termView, wordView);
-        const double similarity = Levenshtein::levenshtein_similarity(termView, wordView);
+        const levenshtein::LevenView wordView = toLevenView(word);
+        const std::size_t distance = levenshtein::levenshtein_distance(termView, wordView);
+        const double similarity = levenshtein::levenshtein_similarity(termView, wordView);
 
         if (isCompletion || similarity >= minSimilarity) {
             candidates.push_back({std::move(word), distance, isCompletion});
@@ -608,7 +612,7 @@ void SearchService::sortTasks(std::vector<Task>& tasks, SortSpec spec) {
     });
 }
 
-std::vector<Task> SearchService::searchAll(SortSpec spec) const {
+std::vector<SearchService::Task> SearchService::searchAll(SortSpec spec) const {
     std::vector<Task> result = repository_.findAll();
     sortTasks(result, spec);
     return result;

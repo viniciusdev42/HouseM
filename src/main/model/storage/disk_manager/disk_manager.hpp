@@ -7,18 +7,18 @@
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Storage/Page/Page.hpp"
+#include "../page/page.hpp"
 
 /**
  * Gerencia a leitura e escrita de Pages em um arquivo de dados em disco.
  *
- * As Pages são gravadas de forma contígua: a Page de identificador N ocupa
+ * As Pages são gravadas de forma contígua: a pagina do identificador N ocupa
  * os bytes [N * PAGE_DISK_SIZE, (N + 1) * PAGE_DISK_SIZE) do arquivo.
  *
  * Escrita: Page -> serializePage() -> buffer de bytes -> arquivo.
  * Leitura: arquivo -> buffer de bytes -> deserializePage() -> Page.
  *
- * Formato de uma Page em disco (inteiros em little-endian, independente da
+ * Formato de uma pagina em disco (inteiros em little-endian, independente da
  * máquina e do padding de PageHeader):
  *
  *   [ pageId:          4 bytes ]
@@ -36,7 +36,7 @@ public:
     /** Bytes ocupados pelos campos do cabeçalho no arquivo. */
     static constexpr std::size_t HEADER_DISK_SIZE = 4 + 2 + 2 + 2 + 2;
 
-    /** Quantidade de bytes que uma Page ocupa no arquivo (cabeçalho + dados). */
+    /** Quantidade de bytes que uma pagina ocupa no arquivo (cabeçalho + dados). */
     static constexpr std::size_t PAGE_DISK_SIZE = HEADER_DISK_SIZE + PAGE_SIZE;
 
     /**
@@ -49,9 +49,9 @@ public:
     DiskManager& operator=(const DiskManager&) = delete;
 
     /**
-     * Lê a Page de identificador pageId do disco para `page`
+     * Lê a pagina de identificador pageId do disco para `page`
      * (lê os bytes e os desserializa).
-     * @return true em caso de sucesso; false se a Page não existir no arquivo,
+     * @return true em caso de sucesso; false se a pagina não existir no arquivo,
      *         se o conteúdo for inválido ou ocorrer erro de I/O
      *         (nesses casos `page` permanece inalterada).
      */
@@ -59,7 +59,7 @@ public:
 
     /**
      * Serializa `page` e a grava no disco, na posição determinada pelo pageId
-     * da própria Page. O arquivo é estendido automaticamente se necessário.
+     * da própria pagina. O arquivo é estendido automaticamente se necessário.
      * @return true em caso de sucesso; false em caso de erro de I/O.
      */
     bool writePage(const Page& page);

@@ -1,4 +1,4 @@
-#include "DiskManager.hpp"
+#include "disk_manager.hpp"
 
 #include <cstring>
 #include <stdexcept>
@@ -35,7 +35,7 @@ std::uint32_t getU32(const std::uint8_t*& p) {
     return v;
 }
 
-constexpr std::size_t SLOT_ENTRY_SIZE = 4;  // offset (2) + length (2), ver Page.hpp
+constexpr std::size_t SLOT_ENTRY_SIZE = 4;  // offset (2) + length (2), ver page.hpp
 
 } // namespace
 
@@ -103,7 +103,7 @@ bool DiskManager::deserializePage(const std::vector<std::uint8_t>& bytes,
     std::memcpy(h.pageData, p, PAGE_SIZE);
 
     // Verificações de integridade.
-    if (h.pageId != expectedPageId) return false;  // Page errada ou "buraco" no arquivo
+    if (h.pageId != expectedPageId) return false;  // Pagina errada ou "buraco" no arquivo
 
     const std::size_t directorySize = static_cast<std::size_t>(h.numSlots) * SLOT_ENTRY_SIZE;
     if (directorySize > PAGE_SIZE) return false;
@@ -132,7 +132,7 @@ bool DiskManager::readPage(std::uint32_t pageId, Page& page) {
                static_cast<std::streamsize>(PAGE_DISK_SIZE));
     if (file_.gcount() != static_cast<std::streamsize>(PAGE_DISK_SIZE)) {
         file_.clear();
-        return false;  // Page inexistente ou leitura parcial
+        return false;  // Pagina inexistente ou leitura parcial
     }
 
     return deserializePage(bytes, pageId, page);

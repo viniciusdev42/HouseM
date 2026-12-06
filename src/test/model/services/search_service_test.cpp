@@ -1,31 +1,51 @@
+/*
+
+g++ -std=c++17 -I../../../main search_service_test.cpp 
+../../../main/model/services/search/search_service.cpp 
+../../../main/model/repository/task_repository.hpp 
+../../../main/model/structures/trie/trie.cpp 
+../../../main/model/structures/string/algorithms/kmp/kmp.cpp 
+../../../main/model/structures/string/algorithms/karp/rabin_karp.cpp 
+../../../main/model/structures/string/algorithms/levenshtein/levenshtein.cpp 
+../../../main/model/structures/string/normalization/normalizer.cpp 
+../../../main/model/structures/string/tokenization/tokenizer.cpp 
+../../../main/model/structures/string/core/array/dynamic_array.cpp 
+../../../main/model/structures/string/core/buffer/string_buffer.cpp 
+../../../main/model/structures/string/core/view/string_view.cpp 
+../../../main/model/entities/task/task.cpp -o search_service_test
+
+*/
+
+#include <algorithm>
 #include <chrono>
 #include <exception>
 #include <functional>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Services/Search/SearchService.hpp"
+#include "../../../main/model/services/search/search_service.hpp"
 
 namespace {
 
-using Repo = ITaskRepository::InMemoryTaskRepository;
-using Clock = ITaskRepository::ITaskRepository::Clock;
-using TimePoint = ITaskRepository::ITaskRepository::TimePoint;
-using ::Task::Priority;
-using ::Task::Status;
-using TaskT = ::Task::Task;
-using TaskIdT = ::Task::TaskId;
-using SearchService::PatternMatchMode;
-using SearchService::SortField;
-using SearchService::SortOrder;
-using SearchService::SortSpec;
-using SearchService::SubstringScope;
+using Repo = ::task_repository::ITaskRepository;
+using Clock = std::chrono::system_clock;
+using TimePoint = search_service::SearchService::TimePoint;
+using ::task::Priority;
+using ::task::Status;
+using TaskT = ::task::Task;
+using TaskIdT = ::task::TaskId;
+using search_service::PatternMatchMode;
+using search_service::SortField;
+using search_service::SortOrder;
+using search_service::SortSpec;
+using search_service::SubstringScope;
 
 // ============================================================================
-// ADAPTAÇÃO: Task.hpp não foi enviado. Se o construtor/os enumeradores de
-// Task forem diferentes, ajuste SOMENTE este bloco.
+// ADAPTAÇÃO: Ajuste ConcreteRepo caso o nome da classe concreta do
+// repositório seja diferente.
 // ============================================================================
 constexpr Priority kLow = Priority::Low;
 constexpr Priority kHigh = Priority::High;
@@ -33,10 +53,18 @@ constexpr Priority kCritical = Priority::Critical;
 constexpr Status kPending = Status::Pending;
 constexpr Status kCompleted = Status::Completed;
 
+using ConcreteRepo = ::task_repository::InMemoryTaskRepository;
+
 TaskT makeTask(const std::string& id, const std::string& title, const std::string& description,
                Status status, Priority priority, std::optional<TimePoint> deadline = std::nullopt) {
-    TaskT task(TaskIdT(id), title, description, priority, deadline);
-    task.setStatus(status);
+    const TimePoint createdAt = Clock::now();
+    TaskT task = TaskT::create(TaskIdT(id), title, description, priority, deadline, createdAt);
+    if (status == Status::InProgress) {
+        task.start(createdAt);
+    } else if (status == Status::Completed) {
+        task.start(createdAt);
+        task.complete(createdAt);
+    }
     return task;
 }
 // ============================================================================
@@ -98,7 +126,7 @@ TimePoint day(int n) { return kBase + std::chrono::hours(24 * n); }
 
 // t1: reunião (título) | t4: reunião (descrição) | t2: composto "guarda-chuva"
 // t3: concluída, prioridade crítica
-void populate(Repo& repo) {
+void populate(ConcreteRepo& repo) {
     repo.add(makeTask("t1", "Reunião com João", "Discutir o projeto", kPending, kHigh, day(1)));
     repo.add(makeTask("t2", "Comprar guarda-chuva", "Loja do centro", kPending, kLow));
     repo.add(makeTask("t3", "Estudar C++", "Revisar algoritmos de busca", kCompleted, kCritical, day(3)));
@@ -124,9 +152,9 @@ bool contains(const std::vector<std::string>& v, const std::string& s) {
 }
 
 struct Env {
-    Repo repo;
-    Normalizer::Normalizer normalizer;
-    SearchService::SearchService service;
+    ConcreteRepo repo;
+    normalizer::Normalizer normalizer;
+    search_service::SearchService service;
     Env() : service((populate(repo), repo), normalizer) {}
 };
 

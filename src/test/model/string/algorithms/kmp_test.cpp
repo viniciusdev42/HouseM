@@ -1,7 +1,16 @@
+/*
+
+g++ -std=c++17 -I../../../main kmp_test.cpp 
+../../../main/model/structures/string/algorithms/kmp/kmp.cpp 
+../../../main/model/structures/string/core/view/string_view.cpp 
+../../../main/model/structures/string/core/array/dynamic_array.cpp -o kmp_test
+
+*/
+
 #include <cstddef>
 #include <iostream>
 
-#include "src/Main/Model/Structures/String/Algorithms/Kmp/Kmp.hpp"
+#include "../../../main/model/structures/string/algorithms/kmp/kmp.hpp"
 
 namespace {
 
@@ -18,7 +27,8 @@ int g_failed = 0;
         }                                                                       \
     } while (false)
 
-using Result = DynamicK;  // DynamicArray<std::size_t>
+using KView = ::kmp::KView;
+using Result = ::kmp::DynamicK;
 
 void report(const char* name, int failedBefore) {
     std::cout << (g_failed == failedBefore ? "[OK]    " : "[FALHA] ") << name
@@ -30,29 +40,29 @@ void report(const char* name, int failedBefore) {
 // ----------------------------------------------------------------------------
 
 void testLpsEmptyPattern() {
-    Result lps = KMP::computeLPS(KView(""));
+    Result lps = kmp::computeLPS(KView(""));
     CHECK(lps.empty());
 }
 
 void testLpsSingleChar() {
-    CHECK(KMP::computeLPS(KView("a")) == (Result{0}));
+    CHECK(kmp::computeLPS(KView("a")) == (Result{0}));
 }
 
 void testLpsNoRepeatedPrefix() {
-    CHECK(KMP::computeLPS(KView("abcd")) == (Result{0, 0, 0, 0}));
+    CHECK(kmp::computeLPS(KView("abcd")) == (Result{0, 0, 0, 0}));
 }
 
 void testLpsAllEqualChars() {
-    CHECK(KMP::computeLPS(KView("aaaa")) == (Result{0, 1, 2, 3}));
+    CHECK(kmp::computeLPS(KView("aaaa")) == (Result{0, 1, 2, 3}));
 }
 
 void testLpsRepeatedBlock() {
-    CHECK(KMP::computeLPS(KView("abab")) == (Result{0, 0, 1, 2}));
+    CHECK(kmp::computeLPS(KView("abab")) == (Result{0, 0, 1, 2}));
 }
 
 void testLpsFallbackCase() {
     // Exercita o recuo via lps[prefixLength - 1].
-    CHECK(KMP::computeLPS(KView("aabaaab")) == (Result{0, 1, 0, 1, 2, 2, 3}));
+    CHECK(kmp::computeLPS(KView("aabaaab")) == (Result{0, 1, 0, 1, 2, 2, 3}));
 }
 
 // ----------------------------------------------------------------------------
@@ -60,47 +70,47 @@ void testLpsFallbackCase() {
 // ----------------------------------------------------------------------------
 
 void testSearchSingleMatch() {
-    CHECK(KMP::search(KView("abxabcabcaby"), KView("abcaby")) == (Result{6}));
+    CHECK(kmp::search(KView("abxabcabcaby"), KView("abcaby")) == (Result{6}));
 }
 
 void testSearchMatchAtStartAndEnd() {
-    CHECK(KMP::search(KView("abcxxabc"), KView("abc")) == (Result{0, 5}));
+    CHECK(kmp::search(KView("abcxxabc"), KView("abc")) == (Result{0, 5}));
 }
 
 void testSearchMultipleMatches() {
-    CHECK(KMP::search(KView("abcabcabc"), KView("abc")) == (Result{0, 3, 6}));
+    CHECK(kmp::search(KView("abcabcabc"), KView("abc")) == (Result{0, 3, 6}));
 }
 
 void testSearchOverlappingMatches() {
-    CHECK(KMP::search(KView("aaaaa"), KView("aa")) == (Result{0, 1, 2, 3}));
-    CHECK(KMP::search(KView("ababa"), KView("aba")) == (Result{0, 2}));
+    CHECK(kmp::search(KView("aaaaa"), KView("aa")) == (Result{0, 1, 2, 3}));
+    CHECK(kmp::search(KView("ababa"), KView("aba")) == (Result{0, 2}));
 }
 
 void testSearchNoMatch() {
-    CHECK(KMP::search(KView("abcdef"), KView("xyz")).empty());
-    CHECK(KMP::search(KView("aaaa"), KView("aaab")).empty());
+    CHECK(kmp::search(KView("abcdef"), KView("xyz")).empty());
+    CHECK(kmp::search(KView("aaaa"), KView("aaab")).empty());
 }
 
 void testSearchSingleCharPattern() {
-    CHECK(KMP::search(KView("banana"), KView("a")) == (Result{1, 3, 5}));
+    CHECK(kmp::search(KView("banana"), KView("a")) == (Result{1, 3, 5}));
 }
 
 void testSearchPatternEqualsText() {
-    CHECK(KMP::search(KView("abc"), KView("abc")) == (Result{0}));
+    CHECK(kmp::search(KView("abc"), KView("abc")) == (Result{0}));
 }
 
 void testSearchPatternLongerThanText() {
-    CHECK(KMP::search(KView("ab"), KView("abc")).empty());
+    CHECK(kmp::search(KView("ab"), KView("abc")).empty());
 }
 
 void testSearchEmptyInputs() {
-    CHECK(KMP::search(KView(""), KView("a")).empty());
-    CHECK(KMP::search(KView("abc"), KView("")).empty());
-    CHECK(KMP::search(KView(""), KView("")).empty());
+    CHECK(kmp::search(KView(""), KView("a")).empty());
+    CHECK(kmp::search(KView("abc"), KView("")).empty());
+    CHECK(kmp::search(KView(""), KView("")).empty());
 }
 
 void testSearchIsCaseSensitive() {
-    CHECK(KMP::search(KView("ABC abc"), KView("abc")) == (Result{4}));
+    CHECK(kmp::search(KView("ABC abc"), KView("abc")) == (Result{4}));
 }
 
 }  // namespace

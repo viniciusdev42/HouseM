@@ -1,3 +1,10 @@
+/* g++ -std=c++17 -Wall -Wextra -pthread \
+  -I../../../main \
+  task_repository_test.cpp \
+  ../../../main/model/entities/task/task.cpp \
+  -o repository_test
+*/
+
 #include <chrono>
 #include <functional>
 #include <iostream>
@@ -5,32 +12,27 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
-#include "src/Main/Model/Repositories/ITaskRepository.hpp"  
+#include "../../../main/model/repository/task_repository.hpp"
 
-// ---------------------------------------------------------------------------
-// Aliases (o namespace e a classe se chamam Task: Task::Task)
-// ---------------------------------------------------------------------------
-using TaskEntity = Task::Task;
-using TaskId = Task::TaskId;
-using Status = Task::Status;
-using Priority = Task::Priority;
+using TaskEntity = ::task::Task;
+using TaskId = ::task::TaskId;
+using Status = ::task::Status;
+using Priority = ::task::Priority;
 using Clock = TaskEntity::Clock;
 using TimePoint = TaskEntity::TimePoint;
 
-using TaskRepository::DuplicateTaskError;
-using TaskRepository::InMemoryTaskRepository;
-using TaskRepository::TaskNotFoundError;
+using DuplicateError = ::task_repository::DuplicateTaskError;
+using Repository = ::task_repository::InMemoryTaskRepository;
+using NotFoundError = ::task_repository::TaskNotFoundError;
 
 constexpr Status kOpen = Status::Pending;
 constexpr Status kDone = Status::Completed;
 constexpr Priority kLow = Priority::Low;
 constexpr Priority kHigh = Priority::Critical;
 
-// ---------------------------------------------------------------------------
-// Mini-harness
-// ---------------------------------------------------------------------------
 struct TestFailure {
     std::string message;
 };
@@ -61,18 +63,12 @@ struct TestFailure {
         }                                                                             \
     } while (false)
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 using Ids = std::vector<std::string>;
 
 // Instante base fixo e deslocamento em horas, para testes determinísticos.
 const TimePoint kBase = Clock::now();
 TimePoint at(int hours) { return kBase + std::chrono::hours(hours); }
 
-// Cria uma Task via Task::create e a leva ao status desejado pelas transições
-// reais da entidade (Pending -> InProgress -> Completed).
-// Todos os deadlines usados nos testes são posteriores a createdAt.
 TaskEntity makeTask(const std::string& id, TimePoint createdAt, Status status = kOpen,
                     Priority priority = kLow, std::optional<TimePoint> deadline = std::nullopt) {
     TaskEntity task = TaskEntity::create(TaskId(id), "title " + id, "description " + id,
@@ -95,11 +91,8 @@ Ids ids(const std::vector<TaskEntity>& tasks) {
     return out;
 }
 
-// ---------------------------------------------------------------------------
-// Create / Update / Delete
-// ---------------------------------------------------------------------------
 void addAndFind() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     CHECK(repo.count() == 0);
 
     repo.add(makeTask("a", at(0)));
@@ -114,15 +107,15 @@ void addAndFind() {
 }
 
 void addDuplicateThrows() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(0)));
 
-    CHECK_THROWS_AS(repo.add(makeTask("a", at(1))), DuplicateTaskError);
+    CHECK_THROWS_AS(repo.add(makeTask("a", at(1))), DuplicateError);
     CHECK(repo.count() == 1);
 }
 
 void updateReplacesAndReindexes() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(0), kOpen, kLow, at(5)));
     CHECK(repo.countByStatus(kOpen) == 1);
 
@@ -143,12 +136,12 @@ void updateReplacesAndReindexes() {
 }
 
 void updateMissingThrows() {
-    InMemoryTaskRepository repo;
-    CHECK_THROWS_AS(repo.update(makeTask("a", at(0))), TaskNotFoundError);
+    Repository repo;
+    CHECK_THROWS_AS(repo.update(makeTask("a", at(0))), NotFoundError);
 }
 
 void removeTask() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(0), kOpen, kLow, at(5)));
 
     CHECK(repo.remove(TaskId("a")));
@@ -162,11 +155,8 @@ void removeTask() {
     CHECK(repo.findByDeadlineBetween(at(0), at(10)).empty());
 }
 
-// ---------------------------------------------------------------------------
-// Read / consultas
-// ---------------------------------------------------------------------------
 void findAllOrderedByCreatedAt() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("c", at(3)));
     repo.add(makeTask("a", at(1)));
     repo.add(makeTask("b", at(2)));
@@ -175,7 +165,7 @@ void findAllOrderedByCreatedAt() {
 }
 
 void findByStatusAndCount() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(2), kOpen));
     repo.add(makeTask("b", at(1), kOpen));
     repo.add(makeTask("c", at(3), kDone));
@@ -188,7 +178,7 @@ void findByStatusAndCount() {
 }
 
 void findByPriority() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(2), kOpen, kHigh));
     repo.add(makeTask("b", at(1), kOpen, kHigh));
     repo.add(makeTask("c", at(3), kOpen, kLow));
@@ -198,7 +188,7 @@ void findByPriority() {
 }
 
 void findByDeadlineBetween() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(0), kOpen, kLow, at(10)));
     repo.add(makeTask("b", at(0), kOpen, kLow, at(5)));
     repo.add(makeTask("c", at(0), kOpen, kLow, at(20)));
@@ -213,7 +203,7 @@ void findByDeadlineBetween() {
 }
 
 void findOverdue() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("late2", at(0), kOpen, kLow, at(8)));
     repo.add(makeTask("late1", at(0), kOpen, kLow, at(3)));
     repo.add(makeTask("done", at(0), kDone, kLow, at(2)));     // concluída: não vence
@@ -226,7 +216,7 @@ void findOverdue() {
 }
 
 void findByCreatedBetween() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(1)));
     repo.add(makeTask("b", at(2)));
     repo.add(makeTask("c", at(3)));
@@ -239,7 +229,7 @@ void findByCreatedBetween() {
 
 void sameTimestampDoesNotCollide() {
     // O id desempata chaves de índice com o mesmo instante.
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(1), kOpen, kLow, at(5)));
     repo.add(makeTask("b", at(1), kOpen, kLow, at(5)));
 
@@ -248,11 +238,8 @@ void sameTimestampDoesNotCollide() {
     CHECK(repo.findByDeadlineBetween(at(5), at(6)).size() == 2);
 }
 
-// ---------------------------------------------------------------------------
-// Integração com Task: o fluxo real "carregar -> mutar a entidade -> update"
-// ---------------------------------------------------------------------------
 void storedCopyIsIsolated() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     TaskEntity original = makeTask("a", at(0));
     repo.add(original);
 
@@ -269,11 +256,12 @@ void storedCopyIsIsolated() {
 }
 
 void lifecycleThroughRepository() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(0), kOpen, kLow, at(5)));
 
     // Pending -> InProgress
     auto task = repo.findById(TaskId("a"));
+    CHECK(task.has_value());
     task->start(at(1));
     repo.update(*task);
     CHECK(ids(repo.findByStatus(Status::InProgress)) == Ids{"a"});
@@ -281,6 +269,7 @@ void lifecycleThroughRepository() {
 
     // InProgress -> Completed
     task = repo.findById(TaskId("a"));
+    CHECK(task.has_value());
     task->complete(at(2));
     repo.update(*task);
     CHECK(ids(repo.findByStatus(Status::Completed)) == Ids{"a"});
@@ -290,7 +279,7 @@ void lifecycleThroughRepository() {
 }
 
 void overdueFollowsEntityRule() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(0), kOpen, kLow, at(5)));
 
     // Passou do prazo e não está concluída: vencida.
@@ -298,6 +287,7 @@ void overdueFollowsEntityRule() {
 
     // Depois de concluída, a regra da entidade a exclui, mesmo com o prazo vencido.
     auto task = repo.findById(TaskId("a"));
+    CHECK(task.has_value());
     task->start(at(1));
     task->complete(at(2));
     repo.update(*task);
@@ -305,10 +295,11 @@ void overdueFollowsEntityRule() {
 }
 
 void updatePriorityReindexes() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(0), kOpen, kLow));
 
     auto task = repo.findById(TaskId("a"));
+    CHECK(task.has_value());
     task->updatePriority(kHigh, at(1));
     repo.update(*task);
 
@@ -317,11 +308,12 @@ void updatePriorityReindexes() {
 }
 
 void updateDeadlineReindexes() {
-    InMemoryTaskRepository repo;
+    Repository repo;
     repo.add(makeTask("a", at(0), kOpen, kLow, at(5)));
 
     // Move o deadline para mais tarde.
     auto task = repo.findById(TaskId("a"));
+    CHECK(task.has_value());
     task->updateDeadline(at(30), at(1));
     repo.update(*task);
     CHECK(repo.findByDeadlineBetween(at(0), at(10)).empty());
@@ -329,6 +321,7 @@ void updateDeadlineReindexes() {
 
     // Remove o deadline: sai do índice de prazos e nunca fica vencida.
     task = repo.findById(TaskId("a"));
+    CHECK(task.has_value());
     task->updateDeadline(std::nullopt, at(2));
     repo.update(*task);
     CHECK(repo.findByDeadlineBetween(at(0), at(100)).empty());
@@ -336,9 +329,6 @@ void updateDeadlineReindexes() {
     CHECK(repo.existsById(TaskId("a")));  // a tarefa continua no repositório
 }
 
-// ---------------------------------------------------------------------------
-// Runner
-// ---------------------------------------------------------------------------
 int main() {
     const std::vector<std::pair<std::string, std::function<void()>>> tests = {
         {"addAndFind", addAndFind},

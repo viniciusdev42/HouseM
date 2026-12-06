@@ -1,3 +1,12 @@
+/*
+
+g++ -std=c++17 -I../../../main scheduler_service_test.cpp 
+../../../main/model/services/scheduling/scheduler_service.cpp 
+../../../main/model/repository/task_repository.hpp 
+../../../main/model/entities/task/task.cpp -o scheduler_test
+
+*/
+
 #include <chrono>
 #include <exception>
 #include <iostream>
@@ -5,16 +14,16 @@
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Services/Scheduler/SchedulerService.hpp"
+#include "../../../main/model/services/scheduling/scheduler_service.hpp"
 
 namespace {
 
-using TaskEntity = ::Task::Task;
-using ::Task::Priority;
-using ::Task::TaskId;
-using Repository = ::TaskRepository::InMemoryTaskRepository;
-using Scheduler = ::SchedulerService::SchedulerService;
-using ::SchedulerService::ScheduledTask;
+using TaskEntity = ::task::Task;
+using ::task::Priority;
+using ::task::TaskId;
+using Repository = ::task_repository::InMemoryTaskRepository;
+using Scheduler = ::scheduler_service::SchedulerService;
+using ::scheduler_service::ScheduledTask;
 using TimePoint = TaskEntity::TimePoint;
 
 // ----------------------------- mini framework ------------------------------
@@ -24,7 +33,7 @@ int g_checks = 0;
 #define CHECK(cond)                                                              \
     do {                                                                         \
         ++g_checks;                                                              \
-        if (!(cond)) {                                                           \
+        if (!((cond))) {                                                         \
             ++g_failures;                                                        \
             std::cerr << "  FALHOU (linha " << __LINE__ << "): " #cond "\n";     \
         }                                                                        \
@@ -151,11 +160,11 @@ void testQueries() {
 
     // por prazo (<= limite; sem prazo nunca entra)
     CHECK(ids(scheduler.getTaskByDeadline(kBase + 10 * kHour)) == Ids{"med"});
-    CHECK(ids(scheduler.getTaskByDeadline(kBase + 100 * kHour)) == Ids{"med", "low"});
+    CHECK((ids(scheduler.getTaskByDeadline(kBase + 100 * kHour)) == Ids{"med", "low"}));
 
     // urgentes: Critical OU prazo <= now + janela
     const auto urgent = ids(scheduler.getUrgentTasks(kBase, 24 * kHour));
-    CHECK(urgent == Ids{"crit", "med"});
+    CHECK((urgent == Ids{"crit", "med"}));
 
     // atrasadas
     CHECK(ids(scheduler.getOverdueTasks(kBase + 50 * kHour)) == Ids{"med"});
@@ -215,7 +224,7 @@ void testRefreshPreservesPriorityAndSyncs() {
 
     scheduler.refreshScheduler();
 
-    CHECK(ids(scheduler.getAvaliableTasks()) == Ids{"a", "d"});
+    CHECK((ids(scheduler.getAvaliableTasks()) == Ids{"a", "d"}));
     CHECK(scheduler.getNextTask()->priority == Priority::Critical);  // preservada
     CHECK(scheduler.size() == 2);
 }

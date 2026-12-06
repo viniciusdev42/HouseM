@@ -1,8 +1,8 @@
-#include "Normalizer.hpp"
+#include "normalizer.hpp"
 
-namespace Normalizer {
+namespace normalizer {
 
-namespace Details {
+namespace details {
 
 bool inRange(char32_t c, char32_t low, char32_t high) {
     return c >= low && c <= high;
@@ -292,37 +292,37 @@ std::u32string applyDiacriticRemoval(const std::u32string& input) {
     return compose(stripped);
 }
 
-}  // namespace Details
+}  // namespace details
 
 Normalizer::Normalizer(UnicodeForm form) : form_(form) {}
 
 NormalizerBuffer Normalizer::normalizeUnicode(NormalizerView utf8Text) const {
-    return Details::encodeUtf8(Details::applyUnicodeForm(Details::decodeUtf8(utf8Text), form_));
+    return details::encodeUtf8(details::applyUnicodeForm(details::decodeUtf8(utf8Text), form_));
 }
 
 NormalizerBuffer Normalizer::caseFold(NormalizerView utf8Text) const {
-    return Details::encodeUtf8(Details::applyCaseFolding(Details::decodeUtf8(utf8Text)));
+    return details::encodeUtf8(details::applyCaseFolding(details::decodeUtf8(utf8Text)));
 }
 
 NormalizerBuffer Normalizer::removeDiacritics(NormalizerView utf8Text) const {
-    return Details::encodeUtf8(Details::applyDiacriticRemoval(Details::decodeUtf8(utf8Text)));
+    return details::encodeUtf8(details::applyDiacriticRemoval(details::decodeUtf8(utf8Text)));
 }
 
 NormalizerBuffer Normalizer::normalize(NormalizerView utf8Text) const {
-    std::u32string text = Details::decodeUtf8(utf8Text);
-    text = Details::applyCaseFolding(text);
-    text = Details::decompose(text);
+    std::u32string text = details::decodeUtf8(utf8Text);
+    text = details::applyCaseFolding(text);
+    text = details::decompose(text);
 
     std::u32string stripped;
     stripped.reserve(text.size());
     for (const char32_t c : text) {
-        if (!Details::isCombiningMark(c)) {
+        if (!details::isCombiningMark(c)) {
             stripped.push_back(c);
         }
     }
 
-    text = Details::applyUnicodeForm(stripped, form_);
-    return Details::encodeUtf8(text);
+    text = details::applyUnicodeForm(stripped, form_);
+    return details::encodeUtf8(text);
 }
 
 bool Normalizer::equivalent(NormalizerView lhs, NormalizerView rhs) const {
@@ -331,4 +331,4 @@ bool Normalizer::equivalent(NormalizerView lhs, NormalizerView rhs) const {
     return left.view() == right.view();
 }
 
-}  // namespace Normalizer
+}  // namespace normalizer

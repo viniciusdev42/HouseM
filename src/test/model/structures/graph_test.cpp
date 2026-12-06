@@ -1,4 +1,8 @@
-#include "src/Main/Model/Structures/Graph/Graph.hpp"
+/*
+  g++ -std=c++17 -Wall -Wextra -I../../../main graph_test.cpp ../../../main/model/structures/graph/graph.cpp -o graph_test
+*/
+
+#include "../../../main/model/structures/graph/graph.hpp"
 
 #include <iostream>
 #include <sstream>

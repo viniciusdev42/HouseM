@@ -4,13 +4,13 @@
 #include <algorithm>
 #include <cstddef>
 
-#include "src/Main/Model/Structures/String/Core/View/StringView.hpp"
-#include "src/Main/Model/Structures/String/Core/Array/DynamicArray.hpp"
+#include "../../core/view/string_view.hpp"
+#include "../../core/array/dynamic_array.hpp"
 
-namespace Levenshtein {
+namespace levenshtein {
 
-using LevenView = StringView::StringView;
-using LevenArray = DynamicArray::LevenshteinMatrix;
+using LevenView = ::string_view::StringView;
+using LevenArray = ::dynamic_array::LevenshteinMatrix;
 
 LevenArray levenshtein_matrix(LevenView a, LevenView b);
 
@@ -18,6 +18,6 @@ std::size_t levenshtein_distance(LevenView a, LevenView b);
 
 double levenshtein_similarity(LevenView a, LevenView b);
 
-}  // namespace Levenshtein
+}  // namespace levenshtein
 
 #endif  // LEVENSHTEIN_HPP

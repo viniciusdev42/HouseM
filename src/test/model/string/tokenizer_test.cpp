@@ -1,12 +1,18 @@
+/*
+  g++ -std=c++17 -I../../../main tokenizer_test.cpp 
+  ../../../main/model/structures/string/tokenization/tokenizer.cpp 
+  ../../../main/model/structures/string/core/view/string_view.cpp -o tokenizer_test
+*/
+
 #include <iostream>
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Structures/String/Tokenization/Tokenizer.hpp"
+#include "../../../main/model/structures/string/tokenization/tokenizer.hpp"
 
-using Tokenizer::Tokenizer;
-using Tokenizer::Text::PunctuationMode;
-using Tokenizer::Text::TokenizerOptions;
+using tokenizer::Tokenizer;
+using tokenizer::text::PunctuationMode;
+using tokenizer::text::TokenizerOptions;
 
 using Tokens = std::vector<std::string>;
 

@@ -1,11 +1,11 @@
-#include "Project.hpp"
+#include "project.hpp"
 
 #include <algorithm>
 #include <set>
 #include <stdexcept>
 #include <utility>
 
-namespace Project {
+namespace project {
 
 namespace {
 
@@ -224,4 +224,4 @@ void Project::touch(TimePoint now) noexcept {
     }
 }
 
-}  // namespace Project
+}  // namespace project

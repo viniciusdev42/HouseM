@@ -7,11 +7,12 @@
 #include <unordered_map>
 #include <vector>
 
-#include "src/Main/Model/Repositories/ITaskRepository.hpp"
-#include "src/Main/Model/Entities/Dependency/Dependency.hpp"
-#include "src/Main/Model/Structures/Graph/Graph.hpp"
+#include "../../entities/dependency/dependency.hpp"
+#include "../../entities/task/task.hpp"
+#include "../../repository/task_repository.hpp"
+#include "../../structures/graph/graph.hpp"
 
-namespace DependencyService {
+namespace dependency_service {
 
 /* Serviço que gerencia as dependências entre tarefas.
 
@@ -50,8 +51,10 @@ namespace DependencyService {
 */
 class DependencyService {
 public:
-    using TaskId = ::Task::TaskId;
-    using TaskRepository = ::TaskRepository::ITaskRepository;
+    using Task = ::task::Task;
+    using TaskId = ::task::TaskId;
+    using TaskRepository = ::task_repository::ITaskRepository;
+    using Dependency = ::dependency::Dependency;
 
     /// O repositório deve sobreviver ao serviço.
     explicit DependencyService(const TaskRepository& repository);

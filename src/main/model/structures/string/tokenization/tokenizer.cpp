@@ -1,7 +1,8 @@
-#include "Tokenizer.hpp"
+#include "tokenizer.hpp"
 
 #include <utility>
 
+namespace tokenizer {
 namespace {
 
 struct DecodedCodePoint {
@@ -14,7 +15,7 @@ struct DecodedCodePoint {
  * Em caso de sequência inválida (truncada, overlong, surrogate ou > U+10FFFF),
  * retorna U+FFFD com length = 1 para avançar 1 byte e preservar o dado bruto.
  */
-DecodedCodePoint decodeUtf8At(Tokenizer::TokenizerView text, std::size_t pos) {
+DecodedCodePoint decodeUtf8At(TokenizerView text, std::size_t pos) {
     if (pos >= text.size()) {
         return {0xFFFD, 0};
     }
@@ -101,13 +102,11 @@ bool isConnector(char32_t cp) {
     return cp == U'-' || cp == U'\'' || cp == 0x2019;
 }
 
-void appendRaw(std::string& target, Tokenizer::TokenizerView raw) {
+void appendRaw(std::string& target, TokenizerView raw) {
     target.append(raw.data(), raw.size());
 }
 
 }  // namespace
-
-namespace Tokenizer {
 
 Tokenizer::Tokenizer(Options options) : options_(std::move(options)) {}
 
@@ -213,4 +212,4 @@ void Tokenizer::flushToken(std::vector<std::string>& tokens, std::string& curren
     current.clear();
 }
 
-}  // namespace Tokenizer
+}  // namespace tokenizer

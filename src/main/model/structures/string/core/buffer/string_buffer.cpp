@@ -1,4 +1,4 @@
-#include "StringBuffer.hpp"
+#include "string_buffer.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -8,7 +8,7 @@
 #include <string>
 #include <utility>
 
-namespace StringBuffer {
+namespace string_buffer {
 
 namespace {
 
@@ -64,7 +64,7 @@ const char* StringBuffer::rawData_() const noexcept {return data_ ? data_.get() 
 
 const char* StringBuffer::c_str() const noexcept { return rawData_();}
 
-BufferView StringBuffer::view() const noexcept { return BufferView(rawData_(),size); }
+BufferView StringBuffer::view() const noexcept { return BufferView(rawData_(),size()); }
 
 std::string StringBuffer::str() const { return std::string(rawData_(), size_); }
 
@@ -365,4 +365,4 @@ void StringBuffer::splice(std::size_t pos, std::size_t removeCount, std::size_t 
     terminate();
 }
 
-} // namespace StringBuffer
+} // namespace string_buffer

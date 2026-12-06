@@ -1,4 +1,4 @@
-#include "PageManager.hpp"
+#include "page_manager.hpp"
 
 #include <limits>
 #include <new>
@@ -49,11 +49,11 @@ Page* PageManager::getPage(std::uint32_t pageId) {
 
 bool PageManager::freePage(std::uint32_t pageId) {
     if (pageId >= allocated_.size() || !allocated_[pageId]) {
-        return false; // id inexistente ou Page já liberada
+        return false; // id inexistente ou pagina já liberada
     }
 
     // Reserva espaço antes de descartar: o push_back abaixo não pode falhar,
-    // então nunca perdemos a Page do buffer sem registrar o id como livre.
+    // então nunca perdemos a pagina do buffer sem registrar o id como livre.
     try {
         freePageIds_.reserve(freePageIds_.size() + 1);
     } catch (const std::bad_alloc&) {
@@ -61,7 +61,7 @@ bool PageManager::freePage(std::uint32_t pageId) {
     }
 
     if (!pageBuffer_.discard(pageId)) {
-        return false; // Page ainda pinada: continua alocada
+        return false; // Pagina ainda fixada: continua alocada
     }
 
     freePageIds_.push_back(pageId);

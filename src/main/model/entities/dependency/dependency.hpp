@@ -5,9 +5,9 @@
 #include <functional>
 #include <string>
 
-#include "src/Main/Model/Entities/Task/Task.hpp"
+#include "../task/task.hpp"
 
-namespace Dependency {
+namespace dependency {
 
 /// Entidade que representa uma dependência entre duas tarefas.
 ///
@@ -40,7 +40,7 @@ namespace Dependency {
 /// em std::terminate se algo lançar dentro dele.
 class Dependency {
 public:
-    using TaskId = ::Task::TaskId;
+    using TaskId = ::task::TaskId;
 
      // --- Consultas ---------------------------------------------------------
 
@@ -95,14 +95,14 @@ private:
     TaskId dependentId_;
 };
 
-}  // namespace Dependency
+}  // namespace dependency
 
 namespace std {
 
 /// Permite usar Dependency como chave em contêineres baseados em hash.
 template <>
-struct hash<Dependency::Dependency> {
-    std::size_t operator()(const Dependency::Dependency& dependency) const {
+struct hash<dependency::Dependency> {
+    std::size_t operator()(const dependency::Dependency& dependency) const {
         return dependency.hashValue();
     }
 };

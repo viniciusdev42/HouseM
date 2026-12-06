@@ -5,19 +5,21 @@
 #include <cstddef>
 #include <optional>
 #include <set>
+#include <mutex>
 #include <shared_mutex>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-#include "src/Main/Model/Entities/Task/Task.hpp"
+#include "../entities/task/task.hpp"
 
-namespace TaskRepository {
-using Task = ::Task::Task;
-using TaskId = ::Task::TaskId;
-using Status = ::Task::Status;
-using Priority = ::Task::Priority;
+namespace task_repository {
+
+using Task = ::task::Task;
+using TaskId = ::task::TaskId;
+using Status = ::task::Status;
+using Priority = ::task::Priority;
 
 // ---------------------------------------------------------------------------
 // Erros do repositório
@@ -324,5 +326,6 @@ private:
     std::array<TimeIndex, kPriorityCount> byPriority_;
 };
 
-}  // namespace TaskRepository
+}  // namespace task_repository
+
 #endif  // TASK_REPOSITORY_HPP

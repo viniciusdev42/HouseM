@@ -1,10 +1,10 @@
-#include "SchedulerService.hpp"
+#include "scheduler_service.hpp"
 
 #include <stdexcept>
 #include <string>
 #include <utility>
 
-namespace SchedulerService {
+namespace scheduler_service {
 
 // ---------------------------------------------------------------------------
 // Ordenação
@@ -182,4 +182,4 @@ bool SchedulerService::removeTaskFromScheduler(const TaskId& id) {
     return true;
 }
 
-}  // namespace SchedulerService
+}  // namespace scheduler_service

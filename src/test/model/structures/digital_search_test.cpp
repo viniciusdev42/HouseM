@@ -1,12 +1,18 @@
+/*
+  g++ -std=c++17 -Wall -Wextra digital_search_test.cpp -o digital_search_test && ./digital_search_test
+
+*/
+
 #include <iostream>
 #include <stdexcept>
 #include <vector>
 
-#include "src/Main/Model/Structures/DigitalSearch/DigitalSearch.hpp"
+#include "../../../main/model/structures/digital_search/digital_search.hpp"
 
 // Usamos uint8_t nos testes para controlar facilmente os bits (MSB = 128).
-using Tree = ::DigitalSearchTree::DigitalSearchTree<std::uint8_t>;
-using DigitalSearchTree::TraversalOrder;
+
+using Tree = ::digital_search::DigitalSearchTree<std::uint8_t>;
+using TraversalOrder = ::digital_search::TraversalOrder;
 
 static int g_failures = 0;
 

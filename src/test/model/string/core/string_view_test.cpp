@@ -1,11 +1,15 @@
-#include "src/Main/Model/Structures/String/View/StringView.hpp"
+/*
+ g++ -std=c++17 -Wall -Wextra -I../../../main string_view_test.cpp ../../../main/model/structures/string/core/view/string_view.cpp -o string_view_test
+*/
+
+#include "../../../main/model/structures/string/core/view/string_view.hpp"
 
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 
-using SV = StringView::StringView;
+using SV = ::string_view::StringView;
 
 namespace {
 

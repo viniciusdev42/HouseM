@@ -1,8 +1,8 @@
-#include "Levenshtein.hpp"
+#include "levenshtein.hpp"
 
 #include <vector>
 
-namespace Levenshtein {
+namespace levenshtein {
 
 namespace {
 
@@ -38,7 +38,7 @@ LevenArray levenshtein_matrix(LevenView a, LevenView b) {
     const std::size_t m = b.size();
 
     LevenArray matrix =
-        DynamicArray::Tables::make_levenshtein_matrix(n, m);
+        dynamic_array::tables::make_levenshtein_matrix(n, m);
 
     for (std::size_t i = 0; i <= n; ++i) {
         matrix(i, 0) = i;
@@ -76,4 +76,4 @@ double levenshtein_similarity(LevenView a, LevenView b) {
                      static_cast<double>(max_len);
 }
 
-} // namespace Levenshtein
+} // namespace levenshtein

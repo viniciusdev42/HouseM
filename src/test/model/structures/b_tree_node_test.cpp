@@ -1,4 +1,8 @@
-#include "src/Main/Model/Structures/BTree/BTreeNode.hpp"
+/*
+   g++ -std=c++17 -Wall -Wextra b_tree_node_test.cpp ../../../main/model/structures/b_tree/b_tree_node.cpp -o node_test
+*/
+
+#include "../../../main/model/structures/b_tree/b_tree_node.hpp"
 
 #include <iostream>
 #include <stdexcept>

@@ -1,15 +1,19 @@
-#include "DynamicArray.hpp"
+#include "dynamic_array.hpp"
 
-namespace DynamicArray {
+#include <algorithm>
+#include <limits>
+
+namespace dynamic_array {
 
 // ============================================================================
 // 2. Sequências de caracteres
 // ============================================================================
 
-namespace Text {
+namespace text {
 
 CharArray make_char_array(ArrayView content) {
     CharArray result;
+    result.reserve(content.size());
     result.append(content.data(), content.size());
     return result;
 }
@@ -33,11 +37,12 @@ CharArray substring(const CharArray& array, std::size_t position, std::size_t le
     }
     const std::size_t effective = std::min(length, array.size() - position);
     CharArray result;
+    result.reserve(effective);
     result.append(array.data() + position, effective);
     return result;
 }
 
-}  // namespace Text
+}  // namespace text
 
 // ============================================================================
 // 5. Tabelas auxiliares
@@ -45,13 +50,32 @@ CharArray substring(const CharArray& array, std::size_t position, std::size_t le
 
 namespace {
 
-// Seguro porque modulus <= 2^32: os resíduos são < 2^32 e o produto cabe em 64 bits.
-std::uint64_t pow_mod(std::uint64_t base, std::size_t exponent, std::uint64_t modulus) {
-    std::uint64_t result = 1 % modulus;
+std::uint64_t mul_mod(std::uint64_t a, std::uint64_t b, std::uint64_t modulus) noexcept {
+#if defined(__SIZEOF_INT128__)
+    return static_cast<std::uint64_t>((static_cast<unsigned __int128>(a) * b) % modulus);
+#else
+    std::uint64_t res = 0;
+    a %= modulus;
+    while (b > 0) {
+        if (b & 1ULL) {
+            res = (res >= modulus - a) ? (res - (modulus - a)) : (res + a);
+        }
+        b >>= 1;
+        if (b > 0) {
+            a = (a >= modulus - a) ? (a - (modulus - a)) : (a + a);
+        }
+    }
+    return res;
+#endif
+}
+
+std::uint64_t pow_mod(std::uint64_t base, std::size_t exponent, std::uint64_t modulus) noexcept {
+    if (modulus == 1) return 0;
+    std::uint64_t result = 1;
     base %= modulus;
     while (exponent > 0) {
-        if (exponent & 1) result = result * base % modulus;
-        base = base * base % modulus;
+        if (exponent & 1ULL) result = mul_mod(result, base, modulus);
+        base = mul_mod(base, base, modulus);
         exponent >>= 1;
     }
     return result;
@@ -59,7 +83,7 @@ std::uint64_t pow_mod(std::uint64_t base, std::size_t exponent, std::uint64_t mo
 
 }  // namespace
 
-namespace Tables {
+namespace tables {
 
 KMPTable make_kmp_table(std::size_t pattern_length) {
     KMPTable table;
@@ -88,7 +112,7 @@ RabinKarpTable make_rabin_karp_table(std::size_t text_length, std::size_t patter
     table.base = base % modulus;
     table.modulus = modulus;
     table.high_order_factor =
-        pattern_length == 0 ? 1 % modulus : pow_mod(table.base, pattern_length - 1, modulus);
+        pattern_length == 0 ? (1 % modulus) : pow_mod(table.base, pattern_length - 1, modulus);
     const std::size_t windows =
         text_length >= pattern_length ? text_length - pattern_length + 1 : 0;
     table.window_hashes.resize(windows, 0);
@@ -103,6 +127,6 @@ LevenshteinMatrix make_levenshtein_matrix(std::size_t length_a, std::size_t leng
     return LevenshteinMatrix(length_a + 1, length_b + 1, 0);
 }
 
-}  // namespace Tables
+}  // namespace tables
 
-}  // namespace DynamicArray
+}  // namespace dynamic_array

@@ -1,42 +1,42 @@
-#include "SuffixArray.hpp"
+#include "suffix_array.hpp"
 
-namespace SuffixArray {
+namespace suffix_array {
 
     SuffixArray::SuffixArray(SuffixView text)
-    : text_(text) {
-    buildSuffixArray();
-    buildLcp();
-}
+        : text_(text) {
+        buildSuffixArray();
+        buildLcp();
+    }
 
     /// Tamanho do texto (e do suffix array).
-    SuffixArray:: size_type() SuffixArray::size() const noexcept { 
-        return sa_.size(); 
+    SuffixArray::size_type SuffixArray::size() const noexcept {
+        return sa_.size();
     }
 
     /// Posição inicial do i-ésimo menor sufixo (ordem lexicográfica).
-    int SuffixArray::operator[](size_type i) const { 
-        return sa_[i]; 
+    int SuffixArray::operator[](size_type i) const noexcept {
+        return sa_[i];
     }
 
     /// Vetor de sufixos completo.
-    const std::vector<int>& SuffixArray::suffixArray() const noexcept { 
+    const std::vector<int>& SuffixArray::suffixArray() const noexcept {
         return sa_;
-     }
+    }
 
     /// rank()[i] = posição do sufixo que começa em i dentro do suffix array.
-    const std::vector<int>& SuffixArray::rank() const noexcept { 
-        return rank_; 
+    const std::vector<int>& SuffixArray::rank() const noexcept {
+        return rank_;
     }
 
     /// lcp()[i] = tamanho do maior prefixo comum entre sa[i] e sa[i-1]; lcp()[0] = 0.
-    const std::vector<int>& SuffixArray::lcp() const noexcept { 
-        return lcp_; 
+    const std::vector<int>& SuffixArray::lcp() const noexcept {
+        return lcp_;
     }
 
-// ------------------------------------------------------------------
-//    Prefix Doubling
-// ------------------------------------------------------------------    
- void SuffixArray::buildSuffixArray() {
+    // ------------------------------------------------------------------
+    //    Prefix Doubling
+    // ------------------------------------------------------------------
+    void SuffixArray::buildSuffixArray() {
         const int n = static_cast<int>(text_.size());
         sa_.assign(n, 0);
         rank_.assign(n, 0);
@@ -78,7 +78,7 @@ namespace SuffixArray {
 
     /// Gera os sufixos ordenados pela segunda metade (chave i + k).
     /// Sufixos com i + k >= n têm segunda chave vazia (menor possível) e vêm primeiro.
-    void SuffixArray::orderBySecondKey(int k, std::vector<int>& out) const {
+    void SuffixArray::orderBySecondKey(int k, std::vector<int>& out) const noexcept {
         const int n = static_cast<int>(text_.size());
         int p = 0;
         for (int i = n - k; i < n; ++i) out[p++] = i;
@@ -89,8 +89,8 @@ namespace SuffixArray {
 
     /// Counting Sort estável pela primeira chave (rank_[i]) sobre a ordem da segunda chave.
     void SuffixArray::countingSortByFirstKey(const std::vector<int>& bySecondKey,
-                                int classes,
-                                std::vector<int>& counter) {
+                                             int classes,
+                                             std::vector<int>& counter) noexcept {
         const int n = static_cast<int>(text_.size());
 
         std::fill(counter.begin(), counter.begin() + classes, 0);
@@ -104,7 +104,7 @@ namespace SuffixArray {
 
     /// Recalcula os ranks com base nos pares (rank[i], rank[i + k]).
     /// Retorna o novo número de classes.
-    int SuffixArray::recomputeRanks(int k, std::vector<int>& newRank) const {
+    int SuffixArray::recomputeRanks(int k, std::vector<int>& newRank) const noexcept {
         const int n = static_cast<int>(text_.size());
 
         int classes = 1;
@@ -120,16 +120,18 @@ namespace SuffixArray {
         return classes;
     }
 
-    int SuffixArray::secondKey(int i, int k) const {
+    int SuffixArray::secondKey(int i, int k) const noexcept {
         return (i + k < static_cast<int>(text_.size())) ? rank_[i + k] : -1;
     }
 
-    int SuffixArray::charAt(int i) const { return static_cast<unsigned char>(text_[i]); }
+    int SuffixArray::charAt(int i) const noexcept {
+        return static_cast<unsigned char>(text_[i]);
+    }
 
     // ------------------------------------------------------------------
     //  LCP (Kasai)
     // ------------------------------------------------------------------
-    void SuffixArray::buildLcp() {
+    void SuffixArray::buildLcp() noexcept {
         const int n = static_cast<int>(text_.size());
         lcp_.assign(n, 0);
 
@@ -145,4 +147,5 @@ namespace SuffixArray {
             }
         }
     }
-} 
+
+} // namespace suffix_array

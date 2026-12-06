@@ -5,13 +5,13 @@
 #include <cstdint>
 #include <optional>
 
-#include "src/Main/Model/Structures/String/Core/View/StringView.hpp"
-#include "src/Main/Model/Structures/String/Core/Array/DynamicArray.hpp"
+#include "../../core/view/string_view.hpp"
+#include "../../core/array/dynamic_array.hpp"
 
-using KarpView = ::StringView::StringView;
-using KarpArray = ::DynamicArray::IndexArray;
+using KarpView = ::string_view::StringView;
+using KarpArray = ::dynamic_array::IndexArray;
 
-namespace RabinKarp {
+namespace rabin_karp {
 
 constexpr std::uint64_t kBase = 256;
 
@@ -70,6 +70,6 @@ KarpArray find_all(KarpView text, KarpView pattern);
 
 std::optional<std::size_t> find_first(KarpView text, KarpView pattern);
 
-}  // namespace RabinKarp
+}  // namespace rabin_karp
 
 #endif  // RABIN_KARP_HPP

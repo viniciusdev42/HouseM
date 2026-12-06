@@ -1,8 +1,13 @@
+/*
+  g++ -std=c++17 -Wall -Wextra -I../../../main hash_table_test.cpp 
+  ../../../main/model/structures/hash_table/hash_table.cpp -o hash_test
+*/
+
 #include <iostream>
 #include <stdexcept>
 #include <string>
 
-#include "src/Main/Model/Structures/HashTable/HashTable.hpp"
+#include "../../../main/model/structures/hash_table/hash_table.hpp"
 
 // ---------------------------------------------------------------------------
 // Mini framework de testes

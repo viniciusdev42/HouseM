@@ -1,11 +1,13 @@
-#include "DependencyService.hpp"
+#include "dependency_service.hpp"
 
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
+#include <vector>
 
-namespace DependencyService {
+namespace dependency_service {
 
 DependencyService::DependencyService(const TaskRepository& repository)
     : repository_(repository), graph_(true) {}
@@ -90,7 +92,8 @@ std::size_t DependencyService::removeTaskDependencies(const TaskId& taskId) {
 
 // --- Consultas -------------------------------------------------------------
 
-std::vector<Dependency> DependencyService::getDependencies(const TaskId& taskId) const {
+std::vector<DependencyService::Dependency> DependencyService::getDependencies(
+    const TaskId& taskId) const {
     std::vector<Dependency> result;
     const auto it = ids_.find(taskId);
     if (it == ids_.end()) {
@@ -105,7 +108,8 @@ std::vector<Dependency> DependencyService::getDependencies(const TaskId& taskId)
     return result;
 }
 
-std::vector<Dependency> DependencyService::getDependents(const TaskId& taskId) const {
+std::vector<DependencyService::Dependency> DependencyService::getDependents(
+    const TaskId& taskId) const {
     std::vector<Dependency> result;
     const auto it = ids_.find(taskId);
     if (it == ids_.end()) {
@@ -149,22 +153,22 @@ bool DependencyService::detectCycle(const TaskId& prerequisiteId,
     return hasPath(dependentId, prerequisiteId);
 }
 
-std::vector<Task> DependencyService::getBlockedTasks(
+std::vector<DependencyService::Task> DependencyService::getBlockedTasks(
     const std::set<TaskId>& completedTasks) const {
     return collectUncompleted(completedTasks, [](std::size_t pending) { return pending > 0; });
 }
 
-std::vector<Task> DependencyService::getAvailableTasks(
+std::vector<DependencyService::Task> DependencyService::getAvailableTasks(
     const std::set<TaskId>& completedTasks) const {
     return collectUncompleted(completedTasks, [](std::size_t pending) { return pending == 0; });
 }
 
-std::vector<Task> DependencyService::getAvaliableTasks(
+std::vector<DependencyService::Task> DependencyService::getAvaliableTasks(
     const std::set<TaskId>& completedTasks) const {
     return getAvailableTasks(completedTasks);
 }
 
-std::vector<Task> DependencyService::getTopologicalOrder() const {
+std::vector<DependencyService::Task> DependencyService::getTopologicalOrder() const {
     const std::vector<Vertex> order = graph_.topologicalSort();
 
     std::vector<Task> result;
@@ -179,14 +183,14 @@ std::vector<Task> DependencyService::getTopologicalOrder() const {
 
 void DependencyService::requireTaskExists(const TaskId& id) const {
     if (!repository_.existsById(id)) {
-        throw ::ITaskRepository::TaskNotFoundError(id);
+        throw ::task_repository::TaskNotFoundError(id);
     }
 }
 
-Task DependencyService::loadTask(const TaskId& id) const {
+DependencyService::Task DependencyService::loadTask(const TaskId& id) const {
     auto task = repository_.findById(id);
     if (!task.has_value()) {
-        throw ::ITaskRepository::TaskNotFoundError(id);
+        throw ::task_repository::TaskNotFoundError(id);
     }
     return std::move(*task);
 }
@@ -259,8 +263,9 @@ DependencyService::countPendingPrerequisites(const std::set<TaskId>& completedTa
 }
 
 template <typename Predicate>
-std::vector<Task> DependencyService::collectUncompleted(const std::set<TaskId>& completedTasks,
-                                                        Predicate keep) const {
+std::vector<DependencyService::Task> DependencyService::collectUncompleted(
+    const std::set<TaskId>& completedTasks,
+    Predicate keep) const {
     const auto pending = countPendingPrerequisites(completedTasks);
 
     std::vector<Task> result;
@@ -272,4 +277,4 @@ std::vector<Task> DependencyService::collectUncompleted(const std::set<TaskId>& 
     return result;
 }
 
-}  // namespace DependencyService
+}  // namespace dependency_service

@@ -1,3 +1,9 @@
+/*
+  g++ -std=c++17 -I../../../main dynamic_array_test.cpp 
+  ../../../main/model/structures/string/core/array/dynamic_array.cpp 
+  ../../../main/model/structures/string/core/view/string_view.cpp -o dynamic_array_test
+*/
+
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
@@ -6,22 +12,21 @@
 #include <string>
 #include <vector>
 
-#include "src/Main/Model/Structures/String/Core/DynamicArray.hpp"
+#include "../../../main/model/structures/string/core/array/dynamic_array.hpp"
 
-// O namespace e a classe se chamam DynamicArray: usamos um alias para evitar ambiguidade.
 template <typename T>
-using Array = DynamicArray::DynamicArray<T>;
-using DynamicArray::ArrayView;
-using DynamicArray::BoyerMooreTables;
-using DynamicArray::CharArray;
-using DynamicArray::KMPTable;
-using DynamicArray::LevenshteinMatrix;
-using DynamicArray::Match;
-using DynamicArray::MatchArray;
-using DynamicArray::Matrix;
-using DynamicArray::RabinKarpTable;
-namespace Tables = DynamicArray::Tables;
-namespace Text = DynamicArray::Text;
+using Array = ::dynamic_array::DynamicArray<T>;
+using dynamic_array::ArrayView;
+using dynamic_array::BoyerMooreTables;
+using dynamic_array::CharArray;
+using dynamic_array::KMPTable;
+using dynamic_array::LevenshteinMatrix;
+using dynamic_array::Match;
+using dynamic_array::MatchArray;
+using dynamic_array::Matrix;
+using dynamic_array::RabinKarpTable;
+namespace Tables = ::dynamic_array::tables;
+namespace Text = ::dynamic_array::text;
 
 // ----------------------------------------------------------------------------
 // Mini framework

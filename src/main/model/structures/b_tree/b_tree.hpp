@@ -6,7 +6,7 @@
 #include <optional>
 #include <vector>
 
-#include "BTreeNode.hpp"
+#include "b_tree_node.hpp"
 
 /**
  * B-Tree de grau mínimo t (t >= 2) que armazena chaves únicas.

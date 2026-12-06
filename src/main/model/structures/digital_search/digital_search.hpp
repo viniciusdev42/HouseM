@@ -9,7 +9,7 @@
 #include <stdexcept>
 #include <type_traits>
 
-namespace DigitalSearchTree {
+namespace digital_search {
 
 /**
  * Nó da Digital Search Tree.
@@ -211,6 +211,6 @@ private:
     }
 };
 
-}  // namespace DigitalSearchTree
+}  // namespace digital_search
 
 #endif  // DIGITAL_SEARCH_TREE_HPP

@@ -6,7 +6,7 @@
 #include <string>
 #include <unordered_set>
 
-#include "src/Main/Model/Entities/Dependency/Dependency.hpp"
+#include "../../../main/model/entities/dependency/dependency.hpp"
 
 namespace {
 
@@ -40,19 +40,20 @@ int g_failures = 0;
         }                                                                        \
     } while (false)
 
-using Dependency::Dependency;
+using dependency::Dependency;
+using task::Priority;
+using task::Task;
+using task::TaskId;
 
 // --- Auxiliares ------------------------------------------------------------
 
-Task::TaskId id(const char* value) { return Task::TaskId(value); }
+TaskId id(const char* value) { return TaskId(value); }
 
-// ID considerado inválido pela Dependency (ID vazio). Se a regra mudar,
-// basta ajustar este ponto.
-Task::TaskId invalidId() { return Task::TaskId(""); }
+TaskId invalidId() { return TaskId::kInvalidId; }
 
-Task::Task makeTask(const char* taskId, const char* title) {
-    return Task::Task::create(id(taskId), title, "descricao", Task::Priority::Medium,
-                              std::nullopt, Task::Task::TimePoint{});
+Task makeTask(const char* taskId, const char* title) {
+    return Task::create(id(taskId), title, "descricao", Priority::Medium,
+                        std::nullopt, Task::Clock::now());
 }
 
 // --- Construção ------------------------------------------------------------
@@ -142,8 +143,8 @@ void testUsoEmContainerComHash() {
 // --- Integração com Task ---------------------------------------------------
 
 void testCriaDependenciaAPartirDeTasks() {
-    const Task::Task prerequisito = makeTask("t1", "Escrever codigo");
-    const Task::Task dependente = makeTask("t2", "Revisar codigo");
+    const Task prerequisito = makeTask("t1", "Escrever codigo");
+    const Task dependente = makeTask("t2", "Revisar codigo");
 
     const Dependency dep(prerequisito.id(), dependente.id());
     CHECK(dep.prerequisiteId() == prerequisito.id());
@@ -153,8 +154,8 @@ void testCriaDependenciaAPartirDeTasks() {
 }
 
 void testDependenciaNaoAlteraEstadoDasTasks() {
-    const Task::Task prerequisito = makeTask("t1", "Escrever codigo");
-    const Task::Task dependente = makeTask("t2", "Revisar codigo");
+    const Task prerequisito = makeTask("t1", "Escrever codigo");
+    const Task dependente = makeTask("t2", "Revisar codigo");
 
     const Dependency dep(prerequisito.id(), dependente.id());
     (void)dep;
@@ -163,7 +164,7 @@ void testDependenciaNaoAlteraEstadoDasTasks() {
 }
 
 void testTaskNaoPodeDependerDeSiMesma() {
-    const Task::Task tarefa = makeTask("t1", "Escrever codigo");
+    const Task tarefa = makeTask("t1", "Escrever codigo");
     CHECK(!Dependency::isValidPair(tarefa.id(), tarefa.id()));
     CHECK_THROWS_INVALID_ARGUMENT(Dependency(tarefa.id(), tarefa.id()));
 }

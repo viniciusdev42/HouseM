@@ -1,4 +1,14 @@
-#include "src/Main/Model/Storage/Serializer/Serializer.hpp"
+/*
+
+ g++ -std=c++17 -Wall -Wextra -I../../../main serializer_test.cpp 
+ ../../../main/model/structures/b_tree/b_tree_node.cpp 
+ ../../../main/model/storage/page/page.cpp 
+ ../../../main/model/storage/serializer/serializer.cpp -o serializer_test
+
+*/
+
+
+#include "../../../main/model/storage/serializer/serializer.hpp"
 
 #include <cstdint>
 #include <iostream>

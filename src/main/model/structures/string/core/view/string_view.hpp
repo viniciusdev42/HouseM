@@ -21,7 +21,7 @@
 #include <iterator>
 #include <string>
 
-namespace StringView {
+namespace string_view {
     
 class StringView {
 public:
@@ -139,6 +139,6 @@ bool operator<=(StringView lhs, StringView rhs) noexcept;
 bool operator>(StringView lhs, StringView rhs) noexcept;
 bool operator>=(StringView lhs, StringView rhs) noexcept;
 
-}  // namespace StringView
+}  // namespace string_view
 
 #endif  // STRING_VIEW_HPP

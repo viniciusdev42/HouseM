@@ -1,14 +1,24 @@
+/*
+  g++ -std=c++17 -Wall -Wextra -Wpedantic -I../../../main/model/structures/b_tree \
+  b_tree_test.cpp \
+  ../../../main/model/structures/b_tree/b_tree.cpp \
+  ../../../main/model/structures/b_tree/b_tree_node.cpp \
+  -o btree_test && ./btree_test
+
+*/
+
+
 #include <cstddef>
 #include <iostream>
 #include <memory>
 #include <set>
-#include <string>
 #include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
-#include "src/Main/Model/Structures/BTree/BTree.hpp"
-#include "src/Main/Model/Structures/BTree/BTreeNode.hpp"
+#include "b_tree.hpp"
+#include "b_tree_node.hpp"
 
 // ===========================================================================
 // Mini framework de testes
@@ -198,8 +208,8 @@ void testRangeSearch() {
     CHECK(tree.rangeSearch(K(10), K(20)) == expected);
 
     CHECK(tree.rangeSearch(K(7), K(7)) == std::vector<Key>{K(7)});
-    CHECK(tree.rangeSearch(K(20), K(10)).empty());   // low > high
-    CHECK(tree.rangeSearch(K(100), K(200)).empty()); // fora do intervalo
+    CHECK(tree.rangeSearch(K(20), K(10)).empty());    // low > high
+    CHECK(tree.rangeSearch(K(100), K(200)).empty());  // fora do intervalo
     CHECK(tree.rangeSearch(K(-10), K(1000)).size() == 50);
 }
 
@@ -260,7 +270,7 @@ void testRemoveShrinksHeight() {
 
 // Remove em ordens diferentes (cobre empréstimo, fusão e chaves internas).
 void testRemoveOrders() {
-    for (std::size_t t : {2, 3}) {
+    for (std::size_t t : {std::size_t{2}, std::size_t{3}}) {
         // Ordem decrescente
         BTree down = makeSequential(60, t);
         for (int i = 60; i >= 1; --i) CHECK(down.remove(K(i)));
@@ -415,7 +425,7 @@ void testNodeValidate() {
 // ===========================================================================
 
 void testAgainstStdSet() {
-    for (std::size_t t : {2, 3, 5}) {
+    for (std::size_t t : {std::size_t{2}, std::size_t{3}, std::size_t{5}}) {
         BTree tree(t);
         std::set<int> reference;
 

@@ -1,6 +1,6 @@
-#include "BoyerMoore.hpp"
+#include "boyer_moore.hpp"
 
-namespace BoyerMoore {
+namespace boyer_moore {
 
 /* pattern = objeto BoyerView ; pattern_ = std::string */
 BoyerMoore::BoyerMoore(BoyerView pattern) : pattern_(pattern.data(), pattern.size()) {  // Converte StringView pra std::string
@@ -99,4 +99,4 @@ BoyerArray find_all(BoyerView text, BoyerView pattern) {
     return BoyerMoore(pattern).find_all(text);
 }
 
-}  // namespace BoyerMoore
+}  // namespace boyer_moore

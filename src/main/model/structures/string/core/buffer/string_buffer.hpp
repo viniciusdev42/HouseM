@@ -20,11 +20,11 @@
 #include <memory>
 #include <string>
 
-#include "src/Main/Model/Structures/String/Core/Buffer/StringView.hpp"
+#include "../view/string_view.hpp"
 
-namespace StringBuffer {
+namespace string_buffer {
 
-using BufferView = StringView::StringView;
+using BufferView = ::string_view::StringView;
 
 class StringBuffer {
 public:
@@ -113,6 +113,6 @@ private:
     std::size_t capacity_ = 0;
 };
 
-} // namespace StringBuffer
+} // namespace string_buffer
 
 #endif // STRING_BUFFER_HPP

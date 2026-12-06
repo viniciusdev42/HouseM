@@ -1,8 +1,8 @@
-// NOTA: os testes de baixo nível (formato em disco, cabeçalho corrompido,
-// preenchimento direto de pageData) precisam acessar `Page::header_`, que é
-// privado. O trecho abaixo abre o acesso apenas neste arquivo. Os testes de
-// integração ("page_*") usam somente a API pública da Page.
-
+/*
+  g++ -std=c++17 -Wall -Wextra -I../../../main disk_manager_test.cpp 
+  ../../../main/model/storage/disk_manager/disk_manager.cpp 
+  ../../../main/model/storage/page/page.cpp -o disk_test
+*/
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -12,8 +12,14 @@
 #include <string>
 #include <vector>
 
+/* 
+ os testes de baixo nível (formato em disco, cabeçalho corrompido,
+ preenchimento direto de pageData) precisam acessar `Page::header_`, que é
+ privado. O trecho abaixo abre o acesso apenas neste arquivo. Os testes de
+ integração ("page_*") usam somente a API pública da Page.
+*/
 #define private public
-#include "src/Main/Model/Storage/DiskManager/DiskManager.hpp"
+#include "../../../main/model/storage/disk_manager/disk_manager.hpp"
 #undef private
 
 namespace fs = std::filesystem;

@@ -9,7 +9,7 @@
 #include <string>
 #include <utility>
 
-namespace Task {
+namespace task {
 
 // ---------------------------------------------------------------------------
 // TaskId: Value Object
@@ -124,5 +124,6 @@ private:
     std::optional<TimePoint> completedAt_;
 };
 
-}  // namespace Task
+}  // namespace task
+
 #endif // TASK_HPP

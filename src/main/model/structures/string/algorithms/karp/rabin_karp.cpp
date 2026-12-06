@@ -1,9 +1,9 @@
-#include "RabinKarp.hpp"
+#include "rabin_karp.hpp"
 
 using KV = KarpView;
 using KA = KarpArray;
 
-namespace RabinKarp {
+namespace rabin_karp {
 
 std::uint64_t to_value(char c) noexcept {
     return static_cast<unsigned char>(c);
@@ -48,4 +48,4 @@ std::optional<std::size_t> find_first(KV text, KV pattern) {
     return first_position;
 }
 
-} // namespace RabinKarp
+} // namespace rabin_karp

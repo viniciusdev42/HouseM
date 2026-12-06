@@ -1,12 +1,12 @@
-#include "TaskService.hpp"
+#include "task_service.hpp"
 
 #include <algorithm>
 #include <iterator>
 #include <utility>
 
-namespace TaskService {
+namespace task_service {
 
-TaskService::TaskService(std::shared_ptr<Task::ITaskRepository> repository,
+TaskService::TaskService(std::shared_ptr<task_repository::ITaskRepository> repository,
                          NowProvider nowProvider)
     : repository_(std::move(repository)), nowProvider_(std::move(nowProvider)) {
     if (!repository_) {
@@ -19,101 +19,101 @@ TaskService::TaskService(std::shared_ptr<Task::ITaskRepository> repository,
 
 // ----------------------------- Criação -------------------------------------
 
-Task::Task TaskService::createTask(Task::TaskId id,
+task::Task TaskService::createTask(task::TaskId id,
                                    std::string title,
                                    std::string description,
-                                   Task::Priority priority,
+                                   task::Priority priority,
                                    std::optional<TimePoint> deadline) {
-    Task::Task task = Task::Task::create(std::move(title),
-                                             std::move(description),
-                                             priority,
-                                             deadline,
-                                             Task::TaskId::generate(),
-                                             nowProvider_());
-    repository_->save(task);
+    task::Task task = task::Task::create(std::move(id),
+                                         std::move(title),
+                                         std::move(description),
+                                         std::move(priority),
+                                         std::move(deadline),
+                                         nowProvider_());
+    repository_->add(task);
     return task;
 }
 
 // ------------------------- Transições de estado ----------------------------
 
-Task::Task TaskService::startTask(const Task::TaskId& id) {
-    return modifyTask(id, [](Task::Task& task, TimePoint now) { task.start(now); });
+task::Task TaskService::startTask(const task::TaskId& id) {
+    return modifyTask(id, [](task::Task& task, TimePoint now) { task.start(now); });
 }
 
-Task::Task TaskService::completeTask(const Task::TaskId& id) {
-    return modifyTask(id, [](Task::Task& task, TimePoint now) { task.complete(now); });
+task::Task TaskService::completeTask(const task::TaskId& id) {
+    return modifyTask(id, [](task::Task& task, TimePoint now) { task.complete(now); });
 }
 
 // ----------------------------- Atualizações --------------------------------
 
-Task::Task TaskService::updateTaskTitle(const Task::TaskId& id, std::string newTitle) {
-    return modifyTask(id, [&newTitle](Task::Task& task, TimePoint now) {
+task::Task TaskService::updateTaskTitle(const task::TaskId& id, std::string newTitle) {
+    return modifyTask(id, [&newTitle](task::Task& task, TimePoint now) {
         task.updateTitle(std::move(newTitle), now);
     });
 }
 
-Task::Task TaskService::updateTaskDescription(const Task::TaskId& id, std::string newDescription) {
-    return modifyTask(id, [&newDescription](Task::Task& task, TimePoint now) {
+task::Task TaskService::updateTaskDescription(const task::TaskId& id, std::string newDescription) {
+    return modifyTask(id, [&newDescription](task::Task& task, TimePoint now) {
         task.updateDescription(std::move(newDescription), now);
     });
 }
 
-Task::Task TaskService::updateTaskPriority(const Task::TaskId& id, Task::Priority newPriority) {
-    return modifyTask(id, [newPriority](Task::Task& task, TimePoint now) {
+task::Task TaskService::updateTaskPriority(const task::TaskId& id, task::Priority newPriority) {
+    return modifyTask(id, [newPriority](task::Task& task, TimePoint now) {
         task.updatePriority(newPriority, now);
     });
 }
 
-Task::Task TaskService::updateTaskDeadline(const Task::TaskId& id,
+task::Task TaskService::updateTaskDeadline(const task::TaskId& id,
                                              std::optional<TimePoint> newDeadline) {
-    return modifyTask(id, [newDeadline](Task::Task& task, TimePoint now) {
+    return modifyTask(id, [newDeadline](task::Task& task, TimePoint now) {
         task.updateDeadline(newDeadline, now);
     });
 }
 
 // ------------------------------- Consultas ---------------------------------
 
-std::optional<Task::Task> TaskService::getTaskById(const Task::TaskId& id) const {
+std::optional<task::Task> TaskService::getTaskById(const task::TaskId& id) const {
     return repository_->findById(id);
 }
 
-std::vector<Task::Task> TaskService::listAllTasks() const {
+std::vector<task::Task> TaskService::listAllTasks() const {
     return repository_->findAll();
 }
 
-std::vector<Task::Task> TaskService::listPendingTasks() const {
-    return listWhere([](const Task::Task& task) { return task.isPending(); });
+std::vector<task::Task> TaskService::listPendingTasks() const {
+    return listWhere([](const task::Task& task) { return task.isPending(); });
 }
 
-std::vector<Task::Task> TaskService::listCompletedTasks() const {
-    return listWhere([](const Task::Task& task) { return task.isCompleted(); });
+std::vector<task::Task> TaskService::listCompletedTasks() const {
+    return listWhere([](const task::Task& task) { return task.isCompleted(); });
 }
 
-std::vector<Task::Task> TaskService::listOverdueTasks() const {
+std::vector<task::Task> TaskService::listOverdueTasks() const {
     // O "agora" é capturado uma única vez para que todas as tarefas
     // sejam avaliadas contra o mesmo instante.
     const TimePoint now = nowProvider_();
-    return listWhere([now](const Task::Task& task) { return task.isOverdue(now); });
+    return listWhere([now](const task::Task& task) { return task.isOverdue(now); });
 }
 
 // ------------------------------- Privados ----------------------------------
 
-Task::Task TaskService::modifyTask(const Task::TaskId& id, const Mutation& mutation) {
-    std::optional<Task::Task> found = repository_->findById(id);
+task::Task TaskService::modifyTask(const task::TaskId& id, const Mutation& mutation) {
+    std::optional<task::Task> found = repository_->findById(id);
     if (!found) {
         throw TaskNotFoundException(id);
     }
 
-    Task::Task task = std::move(*found);
+    task::Task task = std::move(*found);
     mutation(task, nowProvider_());
-    repository_->save(task);
+    repository_->add(task);
     return task;
 }
 
-std::vector<Task::Task> TaskService::listWhere(
-    const std::function<bool(const Task::Task&)>& predicate) const {
-    std::vector<Task::Task> all = repository_->findAll();
-    std::vector<Task::Task> result;
+std::vector<task::Task> TaskService::listWhere(
+    const std::function<bool(const task::Task&)>& predicate) const {
+    std::vector<task::Task> all = repository_->findAll();
+    std::vector<task::Task> result;
     result.reserve(all.size());
     std::copy_if(std::make_move_iterator(all.begin()),
                  std::make_move_iterator(all.end()),
@@ -122,4 +122,4 @@ std::vector<Task::Task> TaskService::listWhere(
     return result;
 }
 
-}  // namespace TaskService
+}  // namespace task_service

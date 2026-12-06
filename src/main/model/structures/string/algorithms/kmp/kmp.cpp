@@ -1,6 +1,6 @@
-#include "Kmp.hpp"
+#include "kmp.hpp"
 
-namespace Kmp {
+namespace kmp {
 
 DynamicK computeLPS(KView pattern) {
     DynamicK lps(pattern.size(), 0);
@@ -53,4 +53,4 @@ DynamicK search(KView text, KView pattern) {
     return occurrences;
 }
 
-} // namespace Kmp
+} // namespace kmp
