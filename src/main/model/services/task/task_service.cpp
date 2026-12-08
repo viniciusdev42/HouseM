@@ -106,7 +106,7 @@ task::Task TaskService::modifyTask(const task::TaskId& id, const Mutation& mutat
 
     task::Task task = std::move(*found);
     mutation(task, nowProvider_());
-    repository_->add(task);
+    repository_->update(task);
     return task;
 }
 
