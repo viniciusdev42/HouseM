@@ -1,11 +1,11 @@
-#include "TaskFormat.hpp"
+#include "task_format.hpp"
 
-#include "controller/TaskController.hpp"
+#include "../../controller/task_controller.hpp"
 
 #include <QDate>
 #include <QDateTime>
 
-namespace TaskFormat {
+namespace task_format {
 
 QString priorityText(task::Priority priority)
 {
@@ -60,4 +60,4 @@ QString deadlineState(const task::Task &task)
     return QStringLiteral("normal");
 }
 
-} // namespace TaskFormat
+} // namespace task_format

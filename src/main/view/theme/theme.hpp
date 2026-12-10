@@ -3,12 +3,12 @@
 
 #include <QString>
 
-namespace Theme {
+namespace theme {
 
 // Folha de estilo única da aplicação (aplicada em main.cpp).
 // As telas só definem objectName/propriedades; as cores ficam todas aqui.
 const QString &styleSheet();
 
-} // namespace Theme
+} // namespace theme
 
 #endif // THEME_HPP

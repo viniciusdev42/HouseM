@@ -1,14 +1,14 @@
 #include <QApplication>
 
-#include "controller/TaskController.hpp"
-#include "view/MainWindow/MainWindow.hpp"
-#include "view/Theme/Theme.hpp"
+#include "controller/task_controller.hpp"
+#include "view/windows/main_window.hpp"
+#include "view/theme/theme.hpp"
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     app.setApplicationName("HouseM");
-    app.setStyleSheet(Theme::styleSheet());
+    app.setStyleSheet(theme::styleSheet());
 
     // O controller precisa viver mais que a janela.
     TaskController controller;

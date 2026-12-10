@@ -1,4 +1,4 @@
-#include "TaskController.hpp"
+#include "task_controller.hpp"
 
 #include <QUuid>
 #include <chrono>
@@ -97,7 +97,7 @@ TaskController::Stats TaskController::stats() const
 
 std::vector<std::string> TaskController::executionOrder() const
 {
-    const std::vector<std::string> base = index_.orderedIds(TaskIndex::SortMode::Priority);
+    const std::vector<std::string> base = index_.orderedIds(task_index::SortMode::Priority);
 
     // Ordem topológica do grafo: pré-requisitos antes de quem depende deles.
     std::vector<std::string> result;
@@ -121,11 +121,11 @@ std::vector<task::Task> TaskController::list(const QString &query, SortMode sort
 {
     std::vector<std::string> ids;
     switch (sort) {
-    case ByDeadline:  ids = index_.orderedIds(TaskIndex::SortMode::Deadline); break;
-    case ByName:      ids = index_.orderedIds(TaskIndex::SortMode::Name); break;
+    case ByDeadline:  ids = index_.orderedIds(task_index::SortMode::Deadline); break;
+    case ByName:      ids = index_.orderedIds(task_index::SortMode::Name); break;
     case ByExecution: ids = executionOrder(); break;
     case ByPriority:
-    default:          ids = index_.orderedIds(TaskIndex::SortMode::Priority); break;
+    default:          ids = index_.orderedIds(task_index::SortMode::Priority); break;
     }
 
     // Conjunto de ids permitidos pelos filtros de busca e de prazo.

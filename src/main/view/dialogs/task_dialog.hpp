@@ -9,7 +9,7 @@
 #include <QString>
 #include <QStringList>
 
-#include "model/entities/task/task.hpp"
+#include "../../model/entities/task/task.hpp"
 
 class QButtonGroup;
 class QCheckBox;

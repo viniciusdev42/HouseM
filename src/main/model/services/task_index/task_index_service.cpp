@@ -1,18 +1,18 @@
-#include "TaskIndexService.hpp"
+#include "task_index_service.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <memory>
 
-#include "model/structures/string/algorithms/boyer/boyer_moore.hpp"
-#include "model/structures/string/algorithms/kmp/kmp.hpp"
-#include "model/structures/string/algorithms/levenshtein/levenshtein.hpp"
-#include "model/structures/string/algorithms/karp/rabin_karp.hpp"
-#include "model/structures/string/normalization/normalizer.hpp"
-#include "model/structures/string/tokenization/tokenizer.hpp"
+#include "../../structures/string/algorithms/boyer/boyer_moore.hpp"
+#include "../../structures/string/algorithms/kmp/kmp.hpp"
+#include "../../structures/string/algorithms/levenshtein/levenshtein.hpp"
+#include "../../structures/string/algorithms/karp/rabin_karp.hpp"
+#include "../../structures/string/normalization/normalizer.hpp"
+#include "../../structures/string/tokenization/tokenizer.hpp"
 
-namespace TaskIndex {
+namespace task_index {
 
 namespace {
 
@@ -338,4 +338,4 @@ std::optional<std::string> TaskIndexService::findSimilarTitle(const std::string&
     });
 }
 
-}  // namespace TaskIndex
+}  // namespace task_index

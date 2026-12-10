@@ -1,7 +1,7 @@
-#include "TaskDialog.hpp"
+#include "task_dialog.hpp"
 
-#include "controller/TaskController.hpp"
-#include "view/Common/TaskFormat.hpp"
+#include "../../controller/task_controller.hpp"
+#include "../common/task_format.hpp"
 
 #include <QAbstractButton>
 #include <QButtonGroup>
@@ -62,7 +62,7 @@ TaskDialog::TaskDialog(QWidget *parent) : QDialog(parent)
     for (task::Priority priority : {task::Priority::Low, task::Priority::Medium,
                                     task::Priority::High, task::Priority::Critical}) {
         const int value = static_cast<int>(priority);
-        auto *button = new QPushButton(TaskFormat::priorityText(priority));
+        auto *button = new QPushButton(task_format::priorityText(priority));
         button->setObjectName("prioChip");
         button->setProperty("prio", QString::number(value));
         button->setCheckable(true);

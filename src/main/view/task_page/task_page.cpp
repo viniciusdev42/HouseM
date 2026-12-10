@@ -1,8 +1,8 @@
-#include "TasksPage.hpp"
+#include "task_page.hpp"
 
-#include "controller/TaskController.hpp"
-#include "view/Common/TaskFormat.hpp"
-#include "view/TaskDialog/TaskDialog.hpp"
+#include "../../controller/task_controller.hpp"
+#include "../common/task_format.hpp"
+#include "../dialogs/task_dialog.hpp"
 
 #include <algorithm>
 #include <vector>
@@ -61,19 +61,19 @@ QPushButton *rowButton(const QString &text, bool danger = false, bool accent = f
 
 } // namespace
 
-TasksPage::TasksPage(TaskController *controller, QWidget *parent)
+TaskPage::TaskPage(TaskController *controller, QWidget *parent)
     : QWidget(parent), controller_(controller)
 {
     buildUi();
 
     // A lista se redesenha sempre que o controller avisa que algo mudou.
     // A conexão enfileirada evita destruir um botão dentro do próprio clique.
-    connect(controller_, &TaskController::tasksChanged, this, &TasksPage::refresh,
+    connect(controller_, &TaskController::tasksChanged, this, &TaskPage::refresh,
             Qt::QueuedConnection);
     refresh();
 }
 
-void TasksPage::buildUi()
+void TaskPage::buildUi()
 {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(26, 22, 26, 18);
@@ -83,7 +83,7 @@ void TasksPage::buildUi()
     searchEdit_ = new QLineEdit;
     searchEdit_->setPlaceholderText(QStringLiteral("Buscar tarefa..."));
     searchEdit_->setClearButtonEnabled(true);
-    connect(searchEdit_, &QLineEdit::textChanged, this, &TasksPage::refresh);
+    connect(searchEdit_, &QLineEdit::textChanged, this, &TaskPage::refresh);
 
     // Autocompletar da busca: as sugestões vêm da Trie (via controller).
     completerModel_ = new QStringListModel(this);
@@ -92,25 +92,25 @@ void TasksPage::buildUi()
     completer_->setFilterMode(Qt::MatchStartsWith);
     completer_->setCompletionMode(QCompleter::PopupCompletion);
     searchEdit_->setCompleter(completer_);
-    connect(searchEdit_, &QLineEdit::textEdited, this, &TasksPage::updateSuggestions);
+    connect(searchEdit_, &QLineEdit::textEdited, this, &TaskPage::updateSuggestions);
 
     sortBox_ = new QComboBox;
     sortBox_->addItem(QStringLiteral("Por prioridade"), static_cast<int>(TaskController::ByPriority));
     sortBox_->addItem(QStringLiteral("Por prazo"), static_cast<int>(TaskController::ByDeadline));
     sortBox_->addItem(QStringLiteral("Por nome"), static_cast<int>(TaskController::ByName));
     sortBox_->addItem(QStringLiteral("Ordem de execução"), static_cast<int>(TaskController::ByExecution));
-    connect(sortBox_, &QComboBox::currentIndexChanged, this, &TasksPage::refresh);
+    connect(sortBox_, &QComboBox::currentIndexChanged, this, &TaskPage::refresh);
 
     dueBox_ = new QComboBox;
     dueBox_->addItem(QStringLiteral("Qualquer prazo"), static_cast<int>(TaskController::AnyDeadline));
     dueBox_->addItem(QStringLiteral("Vence hoje"), static_cast<int>(TaskController::DueToday));
     dueBox_->addItem(QStringLiteral("Próximos 7 dias"), static_cast<int>(TaskController::DueThisWeek));
-    connect(dueBox_, &QComboBox::currentIndexChanged, this, &TasksPage::refresh);
+    connect(dueBox_, &QComboBox::currentIndexChanged, this, &TaskPage::refresh);
 
     auto *newTask = new QPushButton(QStringLiteral("+  Nova tarefa"));
     newTask->setObjectName("primaryButton");
     newTask->setCursor(Qt::PointingHandCursor);
-    connect(newTask, &QPushButton::clicked, this, &TasksPage::createTask);
+    connect(newTask, &QPushButton::clicked, this, &TaskPage::createTask);
 
     auto *topRow = new QHBoxLayout;
     topRow->setSpacing(10);
@@ -150,7 +150,7 @@ void TasksPage::buildUi()
     for (task::Priority priority : {task::Priority::Low, task::Priority::Medium,
                                     task::Priority::High, task::Priority::Critical}) {
         const int value = static_cast<int>(priority);
-        auto *chip = new QPushButton(TaskFormat::priorityText(priority));
+        auto *chip = new QPushButton(task_format::priorityText(priority));
         chip->setObjectName("prioChip");
         chip->setProperty("prio", QString::number(value));
         chip->setCheckable(true);
@@ -186,7 +186,7 @@ void TasksPage::buildUi()
     layout->addWidget(scroll, 1);
 }
 
-QFrame *TasksPage::makeCard(const task::Task &task, bool isNext)
+QFrame *TaskPage::makeCard(const task::Task &task, bool isNext)
 {
     const QString id = QString::fromStdString(task.id().value());
     const QString title = QString::fromStdString(task.title());
@@ -259,21 +259,21 @@ QFrame *TasksPage::makeCard(const task::Task &task, bool isNext)
         meta->addWidget(nextBadge);
     }
 
-    auto *priorityBadge = new QLabel(TaskFormat::priorityText(task.priority()));
+    auto *priorityBadge = new QLabel(task_format::priorityText(task.priority()));
     priorityBadge->setObjectName("badge");
     priorityBadge->setProperty("prio", prio);
     meta->addWidget(priorityBadge);
 
     if (task.status() != task::Status::Pending) {
-        auto *statusBadge = new QLabel(TaskFormat::statusText(task.status()));
+        auto *statusBadge = new QLabel(task_format::statusText(task.status()));
         statusBadge->setObjectName("statusBadge");
         statusBadge->setProperty("status", status);
         meta->addWidget(statusBadge);
     }
 
-    auto *deadline = new QLabel(TaskFormat::deadlineText(task));
+    auto *deadline = new QLabel(task_format::deadlineText(task));
     deadline->setObjectName("deadline");
-    deadline->setProperty("state", TaskFormat::deadlineState(task));
+    deadline->setProperty("state", task_format::deadlineState(task));
     meta->addWidget(deadline);
     meta->addStretch();
     center->addLayout(meta);
@@ -309,7 +309,7 @@ QFrame *TasksPage::makeCard(const task::Task &task, bool isNext)
     return card;
 }
 
-void TasksPage::refresh()
+void TaskPage::refresh()
 {
     // Contadores dos filtros de situação (sobre todas as tarefas).
     const std::vector<task::Task> all = controller_->allTasks();
@@ -386,7 +386,7 @@ void TasksPage::refresh()
 }
 
 // Autocompletar: sugere palavras (Trie) que começam com a última palavra digitada.
-void TasksPage::updateSuggestions(const QString &text)
+void TaskPage::updateSuggestions(const QString &text)
 {
     const int space = text.lastIndexOf(QLatin1Char(' '));
     const QString head = text.left(space + 1);
@@ -400,7 +400,7 @@ void TasksPage::updateSuggestions(const QString &text)
         completer_->complete();
 }
 
-void TasksPage::createTask()
+void TaskPage::createTask()
 {
     TaskDialog dialog(this);
     dialog.setWindowTitle(QStringLiteral("Nova tarefa"));
@@ -418,7 +418,7 @@ void TasksPage::createTask()
     }
 }
 
-void TasksPage::editTask(const QString &id)
+void TaskPage::editTask(const QString &id)
 {
     const std::optional<task::Task> task = controller_->task(id);
     if (!task)
@@ -443,7 +443,7 @@ void TasksPage::editTask(const QString &id)
     }
 }
 
-void TasksPage::deleteTask(const QString &id, const QString &title)
+void TaskPage::deleteTask(const QString &id, const QString &title)
 {
     const auto answer = QMessageBox::question(
         this, QStringLiteral("Excluir tarefa"),
@@ -456,7 +456,7 @@ void TasksPage::deleteTask(const QString &id, const QString &title)
 
 // Avisa quando já existe uma tarefa aberta parecida (igual, contida ou com erro
 // de digitação). Retorna false se a pessoa preferir voltar e mudar o título.
-bool TasksPage::confirmSimilar(const QString &title, const QString &ignoreId)
+bool TaskPage::confirmSimilar(const QString &title, const QString &ignoreId)
 {
     const QString similar = controller_->similarTitle(title, ignoreId);
     if (similar.isEmpty())

@@ -11,11 +11,11 @@
 #include <QString>
 #include <QStringList>
 
-#include "model/entities/task/task.hpp"
-#include "model/repository/task_repository.hpp"
-#include "model/services/dependency/dependency_service.hpp"
-#include "model/services/task_index/TaskIndexService.hpp"
-#include "model/services/task/task_service.hpp"
+#include "../model/entities/task/task.hpp"
+#include "../model/repository/task_repository.hpp"
+#include "../model/services/dependency/dependency_service.hpp"
+#include "../model/services/task_index/task_index_service.hpp"
+#include "../model/services/task/task_service.hpp"
 
 // Ponte entre a View e o Model: as telas só falam com esta classe, que chama os
 // serviços (TaskService, TaskIndexService, DependencyService) e traduz
@@ -97,7 +97,7 @@ private:
     std::shared_ptr<task_repository::ITaskRepository> repository_;
     task_service::TaskService service_;
     dependency_service::DependencyService dependencies_;
-    TaskIndex::TaskIndexService index_;
+    task_index::TaskIndexService index_;
 };
 
 #endif // TASKCONTROLLER_HPP

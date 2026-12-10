@@ -1,10 +1,10 @@
-#ifndef TASKSPAGE_HPP
-#define TASKSPAGE_HPP
+#ifndef TaskPage_HPP
+#define TaskPage_HPP
 
 #include <QString>
 #include <QWidget>
 
-#include "model/entities/task/task.hpp"
+#include "../../model/entities/task/task.hpp"
 
 class QButtonGroup;
 class QComboBox;
@@ -18,12 +18,12 @@ class TaskController;
 
 // Tela única do app: busca, filtros por situação e prioridade e a lista de
 // tarefas da casa (criar, iniciar, concluir, editar e excluir).
-class TasksPage : public QWidget
+class TaskPage : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit TasksPage(TaskController *controller, QWidget *parent = nullptr);
+    explicit TaskPage(TaskController *controller, QWidget *parent = nullptr);
 
 private slots:
     void refresh();
@@ -56,4 +56,4 @@ private:
     int priorityFilter_ = -1; // -1 todas, senão o valor de task::Priority
 };
 
-#endif // TASKSPAGE_HPP
+#endif // TaskPage_HPP

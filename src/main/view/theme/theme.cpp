@@ -1,6 +1,6 @@
-#include "Theme.hpp"
+#include "theme.hpp"
 
-namespace Theme {
+namespace theme {
 
 namespace {
 
@@ -151,4 +151,4 @@ const QString &styleSheet()
     return sheet;
 }
 
-} // namespace Theme
+} // namespace theme

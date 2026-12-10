@@ -8,15 +8,15 @@
 #include <unordered_set>
 #include <vector>
 
-#include "model/entities/task/task.hpp"
-#include "model/structures/avl/avl.hpp"
-#include "model/structures/b_tree/b_tree.hpp"
-#include "model/structures/digital_search/digital_search.hpp"
-#include "model/structures/hash_table/hash_table.hpp"
-#include "model/structures/priority_list/priority_list.hpp"
-#include "model/structures/trie/trie.hpp"
+#include "../../entities/task/task.hpp"
+#include "../../structures/avl/avl.hpp"
+#include "../../structures/b_tree/b_tree.hpp"
+#include "../../structures/digital_search/digital_search.hpp"
+#include "../../structures/hash_table/hash_table.hpp"
+#include "../../structures/priority_list/priority_list.hpp"
+#include "../../structures/trie/trie.hpp"
 
-namespace TaskIndex {
+namespace task_index {
 
 enum class SortMode { Priority, Deadline, Name };
 
@@ -97,6 +97,6 @@ private:
     digital_search::DigitalSearchTree<std::uint32_t> titleHashes_;
 };
 
-}  // namespace TaskIndex
+}  // namespace task_index
 
 #endif  // TASK_INDEX_SERVICE
