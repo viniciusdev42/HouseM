@@ -10,7 +10,7 @@ g++ -std=c++17 -I../../../main kmp_test.cpp
 #include <cstddef>
 #include <iostream>
 
-#include "../../../main/model/structures/string/algorithms/kmp/kmp.hpp"
+#include "../../../../main/model/structures/string/algorithms/kmp/kmp.hpp"
 
 namespace {
 

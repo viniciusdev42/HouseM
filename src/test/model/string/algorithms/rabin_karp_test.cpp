@@ -10,7 +10,7 @@
 #include <iostream>
 #include <optional>
 
-#include "../../../main/model/structures/string/algorithms/karp/rabin_karp.hpp"
+#include "../../../../main/model/structures/string/algorithms/karp/rabin_karp.hpp"
 
 namespace {
 

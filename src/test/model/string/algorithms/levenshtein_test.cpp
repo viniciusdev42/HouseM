@@ -12,7 +12,7 @@ g++ -std=c++17 -I../../../main levenshtein_test.cpp
 #include <iostream>
 #include <string>
 
-#include "../../../main/model/structures/string/algorithms/levenshtein/levenshtein.hpp"
+#include "../../../../main/model/structures/string/algorithms/levenshtein/levenshtein.hpp"
 
 namespace {
 

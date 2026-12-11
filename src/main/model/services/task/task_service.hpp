@@ -53,6 +53,11 @@ public:
     task::Task updateTaskPriority(const task::TaskId& id, task::Priority newPriority);
     task::Task updateTaskDeadline(const task::TaskId& id, std::optional<TimePoint> newDeadline);
 
+    // Exclusão
+    // Remove a tarefa do repositório. Lança TaskNotFoundException se ela não existir.
+    // Não mexe em dependências: isso é responsabilidade do DependencyService.
+    void deleteTask(const task::TaskId& id);
+
     // Consultas
     std::optional<task::Task> getTaskById(const task::TaskId& id) const;
     std::vector<task::Task> listAllTasks() const;

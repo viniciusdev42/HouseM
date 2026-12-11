@@ -6,7 +6,7 @@
 #include <string>
 #include <utility>
 
-#include "../../../main/model/structures/string/core/buffer/string_buffer.hpp"
+#include "../../../../main/model/structures/string/core/buffer/string_buffer.hpp"
 
 using SB = ::string_buffer::StringBuffer;
 using BufferView = ::string_buffer::BufferView;
@@ -309,9 +309,9 @@ void testExceptions() {
     CHECK_THROWS(sb.reserve(huge), std::length_error);
     CHECK_THROWS(sb.resize(huge), std::length_error);
 
-    // Ajuste conforme o contrato do construtor StringBuffer(std::size_t):
-    // se ele aloca diretamente sem checar max_size(), espera-se std::bad_alloc.
-    CHECK_THROWS(SB(huge), std::bad_alloc);
+    // O construtor StringBuffer(std::size_t) tambem valida o tamanho pedido e
+    // lanca std::length_error, igual a reserve() e resize().
+    CHECK_THROWS(static_cast<void>(SB(huge)), std::length_error);  // static_cast evita o "most vexing parse" (SB(huge); declararia uma variavel)
 
     CHECK(sb.str() == "abc");  // nada foi alterado
 }

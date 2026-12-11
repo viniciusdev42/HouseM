@@ -353,10 +353,8 @@ bool TaskController::completeTask(const QString &id)
 bool TaskController::deleteTask(const QString &id)
 {
     return run([&] {
-        // O TaskService ainda não tem "delete": remove direto no repositório.
         const task::TaskId taskId = task::TaskId(id.toStdString());
-        if (!repository_->remove(taskId))
-            throw std::runtime_error("task not found");
+        service_.deleteTask(taskId);
         dependencies_.removeTaskDependencies(taskId);
     });
 }

@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-#include "../../../main/model/structures/string/core/array/dynamic_array.hpp"
+#include "../../../../main/model/structures/string/core/array/dynamic_array.hpp"
 
 template <typename T>
 using Array = ::dynamic_array::DynamicArray<T>;
