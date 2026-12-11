@@ -17,8 +17,8 @@
 #include <utility>
 #include <vector>
 
-#include "b_tree.hpp"
-#include "b_tree_node.hpp"
+#include "../../../main/model/structures/b_tree/b_tree.hpp"
+#include "../../../main/model/structures/b_tree/b_tree_node.hpp"
 
 // ===========================================================================
 // Mini framework de testes

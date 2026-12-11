@@ -227,6 +227,11 @@ static void testStartTask() {
 static void testCompleteTask() {
     Env env;
     env.create("t1");
+
+    // Regra atual: so uma tarefa EM ANDAMENTO pode ser concluida.
+    CHECK_THROWS(env.service.completeTask(task::TaskId{"t1"}), std::logic_error);
+
+    env.service.startTask(task::TaskId{"t1"});
     env.advance(std::chrono::hours(2));
 
     const task::Task done = env.service.completeTask(task::TaskId{"t1"});
@@ -247,6 +252,7 @@ static void testOperationsOnMissingTaskThrowNotFound() {
     CHECK_THROWS(env.service.updateTaskDescription(missing, "x"), task_service::TaskNotFoundException);
     CHECK_THROWS(env.service.updateTaskPriority(missing, task::Priority::Low),
                  task_service::TaskNotFoundException);
+    CHECK_THROWS(env.service.deleteTask(missing), task_service::TaskNotFoundException);
     CHECK_THROWS(env.service.updateTaskDeadline(missing, std::nullopt),
                  task_service::TaskNotFoundException);
 }
@@ -283,9 +289,25 @@ static void testUpdateWithInvalidDataOrCompletedTaskThrows() {
     CHECK_THROWS(env.service.updateTaskDeadline(id, env.now - std::chrono::hours(1)),
                  std::invalid_argument);
 
+    env.service.startTask(id);
     env.service.completeTask(id);
     CHECK_THROWS(env.service.updateTaskTitle(id, "x"), std::logic_error);
     CHECK_THROWS(env.service.updateTaskPriority(id, task::Priority::Low), std::logic_error);
+}
+
+static void testDeleteTask() {
+    Env env;
+    env.create("t1");
+    env.create("t2");
+
+    env.service.deleteTask(task::TaskId{"t1"});
+
+    CHECK(!env.service.getTaskById(task::TaskId{"t1"}).has_value());
+    CHECK(env.service.getTaskById(task::TaskId{"t2"}).has_value());  // so a t1 sai
+    CHECK(env.service.listAllTasks().size() == 1);
+
+    // Excluir de novo a mesma tarefa: ela nao existe mais.
+    CHECK_THROWS(env.service.deleteTask(task::TaskId{"t1"}), task_service::TaskNotFoundException);
 }
 
 static void testGetTaskById() {
@@ -311,6 +333,7 @@ static void testListPendingAndCompletedTasks() {
     env.create("em-andamento");
     env.create("concluida");
     env.service.startTask(task::TaskId{"em-andamento"});
+    env.service.startTask(task::TaskId{"concluida"});
     env.service.completeTask(task::TaskId{"concluida"});
 
     const auto pending = env.service.listPendingTasks();
@@ -330,6 +353,7 @@ static void testListOverdueTasks() {
     env.create("concluida", task::Priority::Medium, deadline);
     env.create("sem-prazo");
     env.create("no-prazo", task::Priority::Medium, env.now + std::chrono::hours(10));
+    env.service.startTask(task::TaskId{"concluida"});
     env.service.completeTask(task::TaskId{"concluida"});
 
     CHECK(env.service.listOverdueTasks().empty());  // ainda dentro do prazo
@@ -353,6 +377,7 @@ int main() {
     runTest("updateTask* atualizam e persistem", testUpdateTaskFields);
     runTest("updateTask* com dados invalidos ou tarefa concluida lancam",
             testUpdateWithInvalidDataOrCompletedTaskThrows);
+    runTest("deleteTask remove e lanca se inexistente", testDeleteTask);
     runTest("getTaskById", testGetTaskById);
     runTest("listAllTasks", testListAllTasks);
     runTest("listPendingTasks / listCompletedTasks", testListPendingAndCompletedTasks);

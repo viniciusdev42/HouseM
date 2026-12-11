@@ -18,6 +18,31 @@ add_library(HouseMCore STATIC ${CORE_SOURCES})
 
 target_include_directories(HouseMCore PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/main")
 
+# ---------------------------------------------------------------------------
+# Testes unitários: cada src/test/**/*_test.cpp vira um executável próprio
+# (tem seu próprio main) ligado ao núcleo. Rode com:  ctest --test-dir build
+# ---------------------------------------------------------------------------
+option(HOUSEM_BUILD_TESTS "Compila e registra os testes unitários (ctest)" ON)
+
+if(HOUSEM_BUILD_TESTS)
+    enable_testing()
+
+    # Alguns testes (disk_manager, page_manager...) criam arquivos temporários;
+    # eles rodam numa pasta própria para não sujar a raiz do build.
+    set(HOUSEM_TEST_DIR "${CMAKE_CURRENT_BINARY_DIR}/test_work")
+    file(MAKE_DIRECTORY "${HOUSEM_TEST_DIR}")
+
+    file(GLOB_RECURSE HOUSEM_TEST_SOURCES CONFIGURE_DEPENDS src/test/*_test.cpp)
+    foreach(test_source ${HOUSEM_TEST_SOURCES})
+        get_filename_component(test_name "${test_source}" NAME_WE)
+        add_executable(${test_name} "${test_source}")
+        target_link_libraries(${test_name} PRIVATE HouseMCore)
+        add_test(NAME ${test_name}
+                 COMMAND ${test_name}
+                 WORKING_DIRECTORY "${HOUSEM_TEST_DIR}")
+    endforeach()
+endif()
+
 if(NOT HOUSEM_BUILD_GUI)
     return()
 endif()
@@ -30,24 +55,27 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 # Liga AUTOMOC/AUTORCC/AUTOUIC (necessários para Q_OBJECT, signals e slots).
 qt_standard_project_setup()
 
+# Os caminhos abaixo precisam bater EXATAMENTE com os nomes reais em disco
+# (minúsculas e snake_case). Em Linux/macOS o sistema de arquivos diferencia
+# maiúsculas de minúsculas, então "TaskController.cpp" != "task_controller.cpp".
 qt_add_executable(HouseM
     src/main/main.cpp
 
     # Controller: ponte entre as telas e o TaskService
-    src/main/controller/TaskController.cpp
-    src/main/controller/TaskController.hpp
+    src/main/controller/task_controller.cpp
+    src/main/controller/task_controller.hpp
 
     # View
-    src/main/view/Theme/Theme.cpp
-    src/main/view/Theme/Theme.hpp
-    src/main/view/Common/TaskFormat.cpp
-    src/main/view/Common/TaskFormat.hpp
-    src/main/view/TaskDialog/TaskDialog.cpp
-    src/main/view/TaskDialog/TaskDialog.hpp
-    src/main/view/MainWindow/MainWindow.cpp
-    src/main/view/MainWindow/MainWindow.hpp
-    src/main/view/TasksPage/TasksPage.cpp
-    src/main/view/TasksPage/TasksPage.hpp
+    src/main/view/theme/theme.cpp
+    src/main/view/theme/theme.hpp
+    src/main/view/common/task_format.cpp
+    src/main/view/common/task_format.hpp
+    src/main/view/dialogs/task_dialog.cpp
+    src/main/view/dialogs/task_dialog.hpp
+    src/main/view/windows/main_window.cpp
+    src/main/view/windows/main_window.hpp
+    src/main/view/task_page/task_page.cpp
+    src/main/view/task_page/task_page.hpp
 )
 
 target_link_libraries(HouseM PRIVATE

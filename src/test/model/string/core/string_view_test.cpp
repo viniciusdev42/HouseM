@@ -2,7 +2,7 @@
  g++ -std=c++17 -Wall -Wextra -I../../../main string_view_test.cpp ../../../main/model/structures/string/core/view/string_view.cpp -o string_view_test
 */
 
-#include "../../../main/model/structures/string/core/view/string_view.hpp"
+#include "../../../../main/model/structures/string/core/view/string_view.hpp"
 
 #include <cstddef>
 #include <iostream>

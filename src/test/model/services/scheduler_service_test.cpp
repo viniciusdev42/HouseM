@@ -14,7 +14,7 @@ g++ -std=c++17 -I../../../main scheduler_service_test.cpp
 #include <string>
 #include <vector>
 
-#include "../../../main/model/services/scheduling/scheduler_service.hpp"
+#include "../../../main/model/services/scheduler/scheduler_service.hpp"
 
 namespace {
 

@@ -71,6 +71,14 @@ task::Task TaskService::updateTaskDeadline(const task::TaskId& id,
     });
 }
 
+// ------------------------------- Exclusão ----------------------------------
+
+void TaskService::deleteTask(const task::TaskId& id) {
+    if (!repository_->remove(id)) {
+        throw TaskNotFoundException(id);
+    }
+}
+
 // ------------------------------- Consultas ---------------------------------
 
 std::optional<task::Task> TaskService::getTaskById(const task::TaskId& id) const {
