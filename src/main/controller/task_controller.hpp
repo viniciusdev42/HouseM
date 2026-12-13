@@ -57,7 +57,7 @@ public:
     QStringList suggestWords(const QString &prefix) const;
     // "Você quis dizer": correção para a última palavra da busca (Levenshtein).
     QString didYouMean(const QString &query) const;
-    // Título de tarefa aberta parecida (ou vazio).
+    // Título de tarefa aberta repetida (ou vazio).
     QString similarTitle(const QString &title, const QString &ignoreId = QString()) const;
 
     // ---------------------------- Dependências -----------------------------

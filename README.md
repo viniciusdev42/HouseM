@@ -17,9 +17,33 @@ O HouseM utiliza as seguintes estruturas de dados:
 3. `Árvore AVL`: Permite **índices ordenados** (título, prazo, prioridade)
 4. `Árvore B`: Permite a **consulta por faixa de prazo** (hoje, próximos 7 dias)
 5. `Árvore TRIE`: Permite a busca por **prefixo** e **autocomplete**
-6. `Processamento de Cadeia de Caracteres`: Permite a **normalização, a tokenização e a busca textual** (KMP, Boyer-Moore, Rabin-Karp) e o **"você quis dizer"** e a detecção de títulos parecidos (Levenshtein)
+6. `Processamento de Cadeia de Caracteres`: Permite a **normalização, a tokenização e a busca textual** (KMP e Boyer-Moore) e o **"você quis dizer"** (Levenshtein). O Rabin-Karp também está implementado e testado, mas a interface não o usa. O projeto também traz um Suffix Array (prefix doubling + LCP), implementado e testado, mas ainda não usado pela interface
 7. `Grafos`: Permite gerenciar a **dependência entre tarefas**, a **detecção de ciclos** e a **ordenação topológica**
 8. `Busca Digital`: Permite a busca baseada em **dígitos** (Digital Search Tree), usada no teste rápido de **título repetido**
+
+### Funcionalidades
+
+- **CRUD de tarefas**: criar, ler (lista com busca, ordenação e filtro), atualizar (editar, iniciar, concluir) e excluir
+- **Busca textual** sem diferença de acentos e maiúsculas, com **autocomplete** e sugestão **"você quis dizer"**
+- **Ordenação** por prioridade, prazo, nome ou ordem de execução
+- **Filtro por prazo**: hoje e próximos 7 dias
+- **Próxima tarefa sugerida**, por prioridade e prazo, ignorando tarefas concluídas ou bloqueadas
+- **Dependências** entre tarefas, com recusa de ciclos e indicação das tarefas bloqueadas
+- **Aviso de título repetido** ao criar ou editar uma tarefa
+- **Sugestão de títulos frequentes** ao criar uma tarefa (os cinco títulos mais usados)
+
+### Onde cada estrutura é usada
+
+| Item do conteúdo programático | Estrutura | Funcionalidade |
+| --- | --- | --- |
+| Tabelas de dispersão | `HashTable` | Acesso à tarefa pelo id |
+| Listas de prioridades | `PriorityList` (heap) | Próxima tarefa sugerida |
+| Árvores balanceadas | `AVLTree`, `BTree` | Ordenações (AVL) e filtro de prazo (Árvore B) |
+| Busca digital | `DigitalSearchTree` | Teste de título repetido |
+| Grafos | `Graph` | Dependências, ciclos e ordem de execução |
+| Cadeias de caracteres | KMP, Boyer-Moore, Levenshtein, `Trie` | Busca, autocomplete e "você quis dizer" |
+
+Os índices são montados pelo `TaskIndexService`, e as dependências ficam no `DependencyService`.
 
 ### Arquitetura
 
@@ -128,6 +152,24 @@ Se o Qt não for encontrado, informe o caminho com `-DCMAKE_PREFIX_PATH=<caminho
 cmake -S . -B build -DHOUSEM_BUILD_GUI=OFF
 cmake --build build
 ```
+
+### Testes
+
+Cada arquivo `src/test/**/*_test.cpp` vira um executável de teste, registrado no CTest. Para compilar o núcleo e rodar todos os testes (sem Qt):
+
+```bash
+cmake -S . -B build -DHOUSEM_BUILD_GUI=OFF
+cmake --build build
+ctest --test-dir build
+```
+
+São 30 executáveis, cobrindo entidades, repositório, serviços, estruturas, cadeias de caracteres e armazenamento. A interface gráfica não possui testes automatizados, e o Boyer-Moore ainda não tem teste dedicado.
+
+### Limitações
+
+- As tarefas **não são salvas**: são perdidas ao fechar o programa.
+- A camada de armazenamento em páginas não está integrada ao repositório.
+- O Suffix Array, o Rabin-Karp e a entidade `Project` existem, mas nenhuma tela os utiliza.
 
 ### Estrutura
 
