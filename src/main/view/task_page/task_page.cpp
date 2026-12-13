@@ -405,6 +405,10 @@ void TaskPage::createTask()
     TaskDialog dialog(this);
     dialog.setWindowTitle(QStringLiteral("Nova tarefa"));
 
+    // Carrega as cinco tarefas mais frequentes.
+    dialog.setTitleSuggestions(
+        controller_->frequentTaskTitles(5)
+    );
     // Se o núcleo recusar (ex.: prazo no passado), o formulário reabre com os dados.
     dialog.setPrerequisiteChoices(controller_->availablePrerequisites(QString()), {});
 

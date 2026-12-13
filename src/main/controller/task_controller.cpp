@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <string>
 #include <unordered_set>
+#include <unordered_map>
 
 #include <QDate>
 
@@ -69,6 +70,65 @@ TaskController::TaskController(QObject *parent)
 std::vector<task::Task> TaskController::allTasks() const
 {
     return service_.listAllTasks();
+}
+QStringList TaskController::frequentTaskTitles(int limit) const
+{
+    struct Frequency {
+        QString title;
+        int count = 0;
+        int lastIndex = 0;
+    };
+
+    const std::vector<task::Task> tasks = allTasks();
+
+    std::unordered_map<std::string, size_t> positions;
+    std::vector<Frequency> frequencies;
+
+    for (int i = 0; i < static_cast<int>(tasks.size()); ++i) {
+        QString title = QString::fromStdString(tasks[i].title()).trimmed();
+
+        if (title.isEmpty())
+            continue;
+
+        const std::string key = title.toCaseFolded().toStdString();
+
+        auto it = positions.find(key);
+
+        if (it == positions.end()) {
+            positions[key] = frequencies.size();
+
+            frequencies.push_back({
+                title,
+                1,
+                i
+            });
+        } else {
+            Frequency &frequency = frequencies[it->second];
+            frequency.count++;
+            frequency.lastIndex = i;
+        }
+    }
+
+    std::sort(
+        frequencies.begin(),
+        frequencies.end(),
+        [](const Frequency &a, const Frequency &b) {
+            if (a.count != b.count)
+                return a.count > b.count;
+
+            return a.lastIndex > b.lastIndex;
+        }
+    );
+
+    QStringList result;
+
+    for (int i = 0;
+         i < static_cast<int>(frequencies.size()) && i < limit;
+         ++i) {
+        result << frequencies[i].title;
+    }
+
+    return result;
 }
 
 std::optional<task::Task> TaskController::task(const QString &id) const

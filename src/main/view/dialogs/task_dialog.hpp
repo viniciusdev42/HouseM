@@ -20,6 +20,7 @@ class QLineEdit;
 class QListWidget;
 class QPlainTextEdit;
 class QWidget;
+class QCompleter;
 
 // Formulário usado para criar e para editar uma tarefa.
 class TaskDialog : public QDialog
@@ -31,6 +32,7 @@ public:
 
     // Preenche o formulário para edição.
     void setTask(const task::Task &task);
+    void setTitleSuggestions(const QStringList &suggestions);
 
     // Tarefas que podem ser pré-requisito (marcadas as que já são).
     void setPrerequisiteChoices(const std::vector<task::Task> &choices,
@@ -48,7 +50,6 @@ private:
     QFormLayout *form_;
     QListWidget *prerequisiteList_;
     QLineEdit *titleEdit_;
-    QWidget *suggestions_;
     QPlainTextEdit *descriptionEdit_;
     QButtonGroup *priorityGroup_;
     QCheckBox *deadlineCheck_;
