@@ -30,8 +30,7 @@ enum class SortMode { Priority, Deadline, Name };
 //   B-Tree ........... consulta por faixa de prazo (hoje, próximos 7 dias)
 //   Trie ............. autocompletar da busca
 //   Normalizer/Tokenizer + KMP/Boyer-Moore ... busca textual sem acento/caixa
-//   Levenshtein ...... "você quis dizer" e títulos parecidos
-//   Rabin-Karp ....... títulos que contêm um ao outro
+//   Levenshtein ...... "você quis dizer"
 //   Digital Search Tree ... teste rápido de título repetido (hash de 32 bits)
 //
 // O serviço guarda um retrato (snapshot) das tarefas; rebuild() o refaz.
@@ -69,8 +68,8 @@ public:
     // Levenshtein: palavra conhecida mais parecida com a última palavra da busca.
     std::optional<std::string> didYouMean(const std::string& query) const;
 
-    // Título de uma tarefa aberta parecida com `title` (igual, contida ou com
-    // erro de digitação). `ignoreId` evita comparar a tarefa com ela mesma.
+    // Título de uma tarefa aberta igual a `title` (sem acento e sem diferença de
+    // maiúsculas). `ignoreId` evita comparar a tarefa com ela mesma.
     std::optional<std::string> findSimilarTitle(const std::string& title,
                                                 const std::string& ignoreId = {}) const;
 

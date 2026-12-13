@@ -8,7 +8,6 @@
 #include "../../structures/string/algorithms/boyer/boyer_moore.hpp"
 #include "../../structures/string/algorithms/kmp/kmp.hpp"
 #include "../../structures/string/algorithms/levenshtein/levenshtein.hpp"
-#include "../../structures/string/algorithms/karp/rabin_karp.hpp"
 #include "../../structures/string/normalization/normalizer.hpp"
 #include "../../structures/string/tokenization/tokenizer.hpp"
 
@@ -311,31 +310,13 @@ std::optional<std::string> TaskIndexService::findSimilarTitle(const std::string&
         return std::nullopt;
     };
 
-    // 1) Digital Search Tree: o mesmo título aparece?
+    // Digital Search Tree: o mesmo título (normalizado) já existe numa tarefa aberta?
     if (titleHashes_.Contains(fnv1a(wanted))) {
         if (auto same = candidates([&](const std::string& other) { return other == wanted; }))
             return same;
     }
 
-    // 2) Rabin-Karp: um título contém o outro.
-    if (auto contained = candidates([&](const std::string& other) {
-            const std::string& shorter = other.size() < wanted.size() ? other : wanted;
-            const std::string& longer = other.size() < wanted.size() ? wanted : other;
-            if (shorter.size() < 6 || shorter.size() * 2 < longer.size())
-                return false;
-            return rabin_karp::find_first(::string_view::StringView(longer),
-                                         ::string_view::StringView(shorter)).has_value();
-        })) {
-        return contained;
-    }
-
-    // 3) Levenshtein: erro de digitação.
-    return candidates([&](const std::string& other) {
-        if (other.size() < 4 || wanted.size() < 4)
-            return false;
-        return levenshtein::levenshtein_similarity(::string_view::StringView(other),
-                                                   ::string_view::StringView(wanted)) >= 0.8;
-    });
+    return std::nullopt;
 }
 
 }  // namespace task_index

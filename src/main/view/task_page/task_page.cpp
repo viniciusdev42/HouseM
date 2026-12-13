@@ -458,8 +458,7 @@ void TaskPage::deleteTask(const QString &id, const QString &title)
         controller_->deleteTask(id);
 }
 
-// Avisa quando já existe uma tarefa aberta parecida (igual, contida ou com erro
-// de digitação). Retorna false se a pessoa preferir voltar e mudar o título.
+// Avisa quando já existe uma tarefa aberta com o mesmo título. Retorna false se a pessoa preferir voltar e mudar o título.
 bool TaskPage::confirmSimilar(const QString &title, const QString &ignoreId)
 {
     const QString similar = controller_->similarTitle(title, ignoreId);
@@ -467,7 +466,7 @@ bool TaskPage::confirmSimilar(const QString &title, const QString &ignoreId)
         return true;
 
     const auto answer = QMessageBox::question(
-        this, QStringLiteral("Tarefa parecida"),
+        this, QStringLiteral("Tarefa repetida"),
         QStringLiteral("Já existe a tarefa “%1”. Salvar mesmo assim?").arg(similar),
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     return answer == QMessageBox::Yes;
