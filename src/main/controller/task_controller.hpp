@@ -43,6 +43,8 @@ public:
     // ------------------------------ Consultas ------------------------------
     // Todas as tarefas, da mais antiga para a mais nova.
     std::vector<task::Task> allTasks() const;
+    // Retorna os títulos de tarefas mais frequentes.
+    QStringList frequentTaskTitles(int limit = 5) const;
     // Acesso direto por id (tabela hash).
     std::optional<task::Task> task(const QString &id) const;
     Stats stats() const;

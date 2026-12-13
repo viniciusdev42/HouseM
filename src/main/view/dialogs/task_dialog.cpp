@@ -18,6 +18,7 @@
 #include <QStringList>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QCompleter>
 
 TaskDialog::TaskDialog(QWidget *parent) : QDialog(parent)
 {
@@ -27,28 +28,6 @@ TaskDialog::TaskDialog(QWidget *parent) : QDialog(parent)
     titleEdit_ = new QLineEdit;
     titleEdit_->setMaxLength(120);
     titleEdit_->setPlaceholderText(QStringLiteral("Ex.: Lavar a louça"));
-
-    // Atalhos com afazeres comuns da casa (só aparecem ao criar).
-    suggestions_ = new QWidget;
-    auto *suggestionsLayout = new QGridLayout(suggestions_);
-    suggestionsLayout->setContentsMargins(0, 0, 0, 0);
-    suggestionsLayout->setSpacing(6);
-    const QStringList chores = {
-        QStringLiteral("Lavar a louça"), QStringLiteral("Tirar o lixo"),
-        QStringLiteral("Lavar roupa"),   QStringLiteral("Varrer a casa"),
-        QStringLiteral("Fazer compras"), QStringLiteral("Pagar contas"),
-    };
-    for (int i = 0; i < chores.size(); ++i) {
-        auto *chip = new QPushButton(chores.at(i));
-        chip->setObjectName("suggestion");
-        chip->setCursor(Qt::PointingHandCursor);
-        connect(chip, &QPushButton::clicked, this, [this, text = chores.at(i)]() {
-            titleEdit_->setText(text);
-            titleEdit_->setFocus();
-        });
-        suggestionsLayout->addWidget(chip, i / 3, i % 3);
-    }
-    suggestionsLayout->setColumnStretch(3, 1);
 
     descriptionEdit_ = new QPlainTextEdit;
     descriptionEdit_->setPlaceholderText(QStringLiteral("Detalhes (opcional)"));
@@ -92,7 +71,6 @@ TaskDialog::TaskDialog(QWidget *parent) : QDialog(parent)
     form->setLabelAlignment(Qt::AlignRight);
     form->setSpacing(12);
     form->addRow(QStringLiteral("Tarefa"), titleEdit_);
-    form->addRow(QString(), suggestions_);
     form->addRow(QStringLiteral("Detalhes"), descriptionEdit_);
     form->addRow(QStringLiteral("Prioridade"), priorityRow);
     form->addRow(deadlineCheck_, deadlineEdit_);
@@ -116,10 +94,25 @@ TaskDialog::TaskDialog(QWidget *parent) : QDialog(parent)
 
     titleEdit_->setFocus();
 }
+void TaskDialog::setTitleSuggestions(
+    const QStringList &suggestions)
+{
+    if (suggestions.isEmpty()) {
+        titleEdit_->setCompleter(nullptr);
+        return;
+    }
+
+    auto *completer = new QCompleter(suggestions, titleEdit_);
+
+    completer->setCaseSensitivity(Qt::CaseInsensitive);
+    completer->setFilterMode(Qt::MatchStartsWith);
+    completer->setCompletionMode(QCompleter::PopupCompletion);
+
+    titleEdit_->setCompleter(completer);
+}
 
 void TaskDialog::setTask(const task::Task &task)
 {
-    suggestions_->hide();
 
     titleEdit_->setText(QString::fromStdString(task.title()));
     descriptionEdit_->setPlainText(QString::fromStdString(task.description()));
